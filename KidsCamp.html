@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>신촌연합교회 Kids Camp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 상단 고정 헤더 + 3개 탭, 본문은 640px 이하 한 칼럼 카드 */
+:root{
+  --bg:#f6f7f3; --card:#ffffff; --ink:#1c2310; --muted:#737a66; --line:#e4e7dc;
+  --brand:#c4f03a; --brand-d:#2b3a05; --brand-soft:#f1fcc6;
+  --gold:#c4f03a; --gold-soft:#e9f9a6; --gold-ink:#2b3a05;
+  --danger:#c2402c; --danger-soft:#fdeceb; --r:14px;
+  --display:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid #6f9410;outline-offset:2px}
+
+.top{position:sticky;top:0;z-index:20;background:#fff;color:var(--ink);padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
+.top h1{margin:0;padding-top:14px;font:700 23px/1.2 var(--display);letter-spacing:.01em}
+.top p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:700 15px var(--body);padding:12px 4px;border-bottom:3px solid transparent;cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brand)}
+
+.demo{margin:12px 0 0;background:var(--gold-soft);border:1px solid #d5ec7a;color:var(--gold-ink);border-radius:12px;padding:10px 12px;font-size:13px}
+.demo button{margin-left:6px;border:1px solid #bcd35a;background:#fff;border-radius:8px;padding:4px 10px;font:700 12px var(--body);color:var(--gold-ink)}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:14px 0}
+.lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:6px}
+.fld{width:100%;min-width:0;font:16px var(--body);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px}
+.fld:focus{border-color:#8fb51a}
+textarea.fld{resize:vertical;line-height:1.5}
+.row{display:flex;gap:8px;align-items:stretch}
+.btn{appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 15px var(--body);padding:11px 16px;border-radius:12px;cursor:pointer;min-height:46px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-d)}
+.btn.danger-o{color:var(--danger);border-color:#efc2bb;background:var(--danger-soft)}
+.btn:disabled{opacity:.55}
+.btn.add{width:100%;margin-top:14px;border-style:dashed;color:var(--brand-d);background:var(--brand-soft);border-color:#c9e66a}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 4px}
+.sec-head h2{margin:0;font:700 19px var(--display);color:var(--brand-d)}
+.empty,.hint{color:var(--muted);text-align:center;font-size:14px;padding:22px 8px}
+.hint{padding:10px 0}
+
+.wk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:12px 0;overflow:hidden;scroll-margin-top:120px}
+.wk.open{border-color:#c9e66a}
+.wk-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:14px;background:none;border:0;font:inherit;color:inherit;cursor:pointer}
+.wk-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wk-t b{font:700 18px/1.3 var(--display);color:var(--brand-d)}
+.wk-t small{color:var(--muted);font-size:13px}
+.st{font-style:normal;color:#5f7f0a}
+.st.warn{color:var(--danger);font-weight:700}
+.chev{flex:none;width:10px;height:10px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .15s;margin:-4px 4px 0 0}
+.wk.open .chev{transform:rotate(-135deg);margin-top:4px}
+.wk-b{padding:0 14px 14px;border-top:1px solid var(--line)}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.actions .btn.danger-o{margin-right:auto}
+
+.kid{background:#f8faf2;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.kid-h{display:flex;gap:8px;align-items:center}
+.kid-h .name{flex:1;font-weight:700}
+.star{flex:none;background:var(--gold-soft);color:var(--gold-ink);border-radius:999px;padding:4px 10px;font:700 13px var(--body);white-space:nowrap}
+.x{flex:none;min-width:44px;height:44px;border-radius:10px;border:1.5px solid #efc2bb;background:var(--danger-soft);color:var(--danger);font:700 14px var(--body);cursor:pointer}
+.item{margin-top:14px}
+.item-h{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
+.no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brand-d);font:700 12px var(--body)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.day{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 7px;background:#fff;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.day input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.dn{font-size:12px;color:var(--muted);font-weight:700}
+.mk{width:22px;height:22px;border-radius:50%;border:2px solid #c9cdbd;display:grid;place-items:center}
+.day input:checked ~ .mk{background:var(--brand);border-color:var(--brand)}
+.day input:checked ~ .mk::after{content:"✓";color:var(--brand-d);font-size:13px;font-weight:700;line-height:1}
+.day:has(input:checked){background:var(--brand-soft);border-color:#b6dc2a}
+.day:has(input:checked) .dn{color:var(--brand-d)}
+.day:has(input:focus-visible){outline:3px solid #6f9410;outline-offset:2px}
+.kid .lbl{margin-top:14px}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eceee4;padding:4px;border-radius:12px;margin:14px 0}
+.seg button{border:0;background:none;border-radius:9px;padding:10px;font:700 15px var(--body);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--brand-d);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:700 15px var(--body);min-height:44px;cursor:pointer;color:var(--ink)}
+.chip small{display:block;font-weight:400;font-size:11px;color:var(--muted);line-height:1.2}
+.chip.on{background:var(--brand);border-color:var(--brand);color:var(--brand-d)}
+.chip.on small{color:#4a5a10}
+.kid-sum{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:6px}
+.kid-sum b{font:700 20px var(--display);color:var(--brand-d)}
+.kid-sum small{display:block;color:var(--muted);font-size:12.5px}
+
+.wk.view .wk-b{background:#fafbf6}
+.fam{margin-top:14px}
+.fam-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fam-h h3{margin:0;font:700 17px var(--display);color:var(--brand-d)}
+.kc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.kc-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kc-h b{font-size:16px}
+.tbw{overflow-x:auto}
+.tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:8px}
+.tb th,.tb td{border:0.8px solid rgba(60,72,30,.2);padding:7px 0;text-align:center}
+.tb tr>:nth-child(5){border-right-color:rgba(60,72,30,.1)}
+.tb tr>:nth-child(6){border-left-color:rgba(60,72,30,.1)}
+.tb thead th{color:var(--muted);font-size:12px;background:#f1f4e6}
+.tb th:first-child{width:24%;text-align:left;padding-left:8px}
+.tb tbody th{font-weight:700}
+.tb td.on{color:#4d6b05;font-weight:700;font-size:15px}
+.tb tr.g td{text-align:left;padding:9px 8px 5px;color:var(--ink);font-size:13px;font-weight:500}
+.sec-head{scroll-margin-top:120px}
+.note{background:#fafde8;border:1px solid #e2ecb0;border-radius:10px;padding:10px 12px;margin:10px 0 0;white-space:pre-wrap;font-size:14px}
+
+.grand{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;background:var(--brand);color:var(--brand-d);border-radius:var(--r);padding:16px}
+.grand small{color:#4a5a10;font-size:12.5px}
+.grand .n{font:700 42px/1 var(--display);color:var(--brand-d)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tile{border:1.5px solid #d6e8a0;border-radius:12px;padding:10px 4px;text-align:center;background:#fff;min-width:0}
+.tile .nm{font-size:14px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.tile .n{font:700 30px/1.15 var(--display);color:var(--brand-d)}
+.tile small{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>div{min-width:0}
+
+#gate{position:fixed;inset:0;z-index:50;background:rgba(28,35,16,.78);display:grid;place-items:center;padding:20px}
+#gate form{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:360px}
+#gate h2{margin:0 0 6px;font:700 20px var(--display);color:var(--brand-d)}
+#gate p{margin:0 0 12px;color:var(--muted);font-size:14px}
+#gateMsg{color:var(--danger);font-size:13px;min-height:20px;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#1c2310;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+#printArea{display:none}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;padding:0}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;color:#000;font-size:11pt}
+  #printArea h1{font:700 18pt var(--body);margin:0 0 2pt}
+  #printArea .meta{margin:0 0 12pt;color:#444;font-size:10pt}
+  #printArea h2{font:700 14pt var(--body);margin:16pt 0 4pt;border-bottom:2pt solid #b5d92a;padding-bottom:2pt}
+  #printArea h3{font:700 12pt var(--body);margin:10pt 0 4pt}
+  #printArea h3 span{font-weight:400;color:#7a5200;margin-left:6pt}
+  .pw{break-inside:avoid;margin:0 0 8pt}
+  .pwh{font-weight:700;font-size:10.5pt}
+  #printArea .note{background:#fff;border:1pt solid #bbb}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>신촌연합교회 Kids Camp</h1>
+    <p>매주 영어 공부 인증 · 인증할 때마다 달란트 1개</p>
+    <nav class="tabs" role="tablist" aria-label="메뉴">
+      <button class="tab" id="t-write" role="tab" aria-selected="true" data-act="tab" data-tab="write">인증하기</button>
+      <button class="tab" id="t-view" role="tab" aria-selected="false" data-act="tab" data-tab="view">인증보기</button>
+      <button class="tab" id="t-sum" role="tab" aria-selected="false" data-act="tab" data-tab="sum">종합</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="demo" id="demo" hidden>미리보기 모드예요. 이 기기에만 저장되고 예시 데이터가 들어 있어요. <button data-act="clearDemo">예시 지우기</button></div>
+  <section id="v-write"></section>
+  <section id="v-view" hidden></section>
+  <section id="v-sum" hidden></section>
+</main>
+
+<div id="gate" hidden>
+  <form id="gateForm">
+    <h2>접속 코드</h2>
+    <p>선생님이 알려 준 접속 코드를 입력해 주세요. 한 번 입력하면 이 기기에 기억돼요.</p>
+    <input id="gateCode" class="fld" autocomplete="off" autocapitalize="off" placeholder="영문·숫자 6자 이상" aria-label="접속 코드">
+    <div id="gateMsg" role="alert"></div>
+    <button class="btn primary" style="width:100%" type="submit">들어가기</button>
+  </form>
+</div>
+<div id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+/* ============ 설정 ============
+   Firebase 웹앱 설정값을 아래에 붙여 넣으면 모든 가정이 같은 데이터를 함께 봐요.
+   비워 두면 이 기기에만 저장되는 미리보기 모드로 열려요. (설정방법 파일 참고) */
+const FIREBASE_CONFIG = { apiKey:'AIzaSyCFK-al_bib3SYNweEOFCJqBBlRIQyZOS0', authDomain:'kidscamp-a1830.firebaseapp.com', projectId:'kidscamp-a1830', appId:'1:110457348039:web:13860fd5b94a0b39f343e2' };
+const FB_VER = '10.12.5';
+
+const ITEMS = [
+  {name:'교재 및 놀이', short:'교재·놀이', ph:'예: 알파벳 카드 놀이 매일 10분'},
+  {name:'영상 및 노래', short:'영상·노래', ph:'예: 영어 동요 하루 1곡 따라 부르기'},
+  {name:'영어책',       short:'영어책',     ph:'예: 영어책 하루 1권 읽기'}
+];
+const DAYS = ['월','화','수','목','금','토','일'];
+
+/* ============ 도우미 ============ */
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n=>String(n).padStart(2,'0');
+const iso = d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addDays = (s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const mondayOf = d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
+const todayIso = ()=>iso(new Date());
+const md = s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}`};
+const weekLabel = ws=>{const a=parse(ws),e=parse(addDays(ws,6)),m=d=>`${d.getMonth()+1}.${d.getDate()}`;return `${a.getFullYear()}.${m(a)}-${a.getFullYear()===e.getFullYear()?'':e.getFullYear()+'.'}${m(e)}`};
+const dots = s=>s.replace(/-/g,'.');
+const clone = o=>JSON.parse(JSON.stringify(o));
+const ls = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+let toastTimer;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
+
+/* ============ 데이터 모양 ============ */
+const blankKid = (name='')=>({name,items:ITEMS.map(()=>({goal:'',days:[0,0,0,0,0,0,0]})),note:''});
+const kidTalents = k=>k.items.reduce((a,it)=>a+it.days.reduce((x,y)=>x+(y?1:0),0),0);
+const kidTalentsIn = (k,ws,from,to)=>{let n=0;k.items.forEach(it=>it.days.forEach((v,i)=>{if(v){const d=addDays(ws,i);if(d>=from&&d<=to)n++}}));return n};
+const weekTalents = w=>w.kids.reduce((a,k)=>a+kidTalents(k),0);
+const wid = (fid,ws)=>`${fid}_${ws}`;
+
+let S = {families:{},weeks:{},ready:false};
+let store = null;
+const drafts = {};  /* 저장 전 작성 내용: 키 → {famId, weekStart, kids} */
+const ui = {tab:'write',famId:'',famName:'',addFam:false,famTouched:false,addingWeek:false,open:new Set(['__new']),
+  viewMode:'week',viewKid:null,openView:new Set(),viewInit:false,range:{from:'',to:''},rangeTouched:false};
+
+const famName = id=>(S.families[id]&&S.families[id].name)||'(이름 없음)';
+const famList = ()=>Object.keys(S.families).map(id=>Object.assign({id},S.families[id])).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+const allWeeks = ()=>Object.keys(S.weeks).map(id=>Object.assign({id},S.weeks[id]));
+const modelOf = key=>drafts[key]||S.weeks[key];
+function ensureDraft(key){
+  if(!drafts[key]){const w=S.weeks[key];drafts[key]={famId:w.famId,weekStart:w.weekStart,kids:clone(w.kids)}}
+  return drafts[key];
+}
+
+/* ============ 저장소: 미리보기(이 기기) / Firebase(모두 함께) ============ */
+function seedData(){
+  const cur = mondayOf(new Date());
+  const fams = {fdemo1:{name:'예시 · 김하준네',roster:['하준','하린']},fdemo2:{name:'예시 · 박서윤네',roster:['서윤']}};
+  const goals = [['알파벳 카드 놀이 매일 10분','영어 동요 하루 1곡','영어책 하루 1권'],['워크북 하루 2쪽','영어 만화 20분','그림책 3권 읽기']];
+  const notes = ['동요를 따라 부르며 즐거워했어요.','처음에는 어려워했지만 점점 자신 있게 읽어요.','주말에 함께 책 읽는 시간이 좋았어요.'];
+  let n=7; const rnd=()=>{n=(n*48271)%2147483647;return n/2147483647};
+  const weeks={};
+  Object.keys(fams).forEach(fid=>{
+    for(let b=3;b>=1;b--){
+      const ws=addDays(cur,-7*b);
+      weeks[wid(fid,ws)]={famId:fid,weekStart:ws,savedAt:Date.now(),kids:fams[fid].roster.map((nm,ki)=>({
+        name:nm,note:notes[(b+ki)%3],
+        items:[0,1,2].map(ii=>({goal:goals[ki%2][ii],days:[0,1,2,3,4,5,6].map(()=>rnd()<.62?1:0)}))
+      }))};
+    }
+  });
+  return {families:fams,weeks};
+}
+function makeLocalStore(){
+  let data=null; const subs=[];
+  try{const raw=localStorage.getItem('kc-local');if(raw)data=JSON.parse(raw)}catch(e){}
+  if(!data){data=ls.get('kc-seeded')?{families:{},weeks:{}}:seedData();ls.set('kc-seeded','1')}
+  const persist=()=>{try{localStorage.setItem('kc-local',JSON.stringify(data))}catch(e){}};
+  const emit=()=>subs.forEach(f=>f(clone(data)));
+  return {
+    demo:true,
+    subscribe(cb){subs.push(cb);setTimeout(()=>cb(clone(data)),0)},
+    async saveWeek(id,d){data.weeks[id]=clone(d);persist();emit()},
+    async deleteWeek(id){delete data.weeks[id];persist();emit()},
+    async saveFamily(id,d){data.families[id]=clone(d);persist();emit()},
+    async clearAll(){data={families:{},weeks:{}};persist();emit()}
+  };
+}
+const loadScript = src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s)});
+async function makeFirebaseStore(code){
+  const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+  await loadScript(base+'firebase-app-compat.js');
+  await Promise.all([loadScript(base+'firebase-auth-compat.js'),loadScript(base+'firebase-firestore-compat.js')]);
+  firebase.initializeApp(FIREBASE_CONFIG);
+  await firebase.auth().signInAnonymously();
+  const camp=firebase.firestore().collection('camps').doc(code);
+  const fams=camp.collection('families'), weeks=camp.collection('weeks');
+  return {
+    demo:false,
+    subscribe(cb,onErr){
+      let f={},w={},gf=false,gw=false;
+      const emit=()=>{if(gf&&gw)cb({families:f,weeks:w})};
+      fams.onSnapshot(s=>{f={};s.forEach(d=>{f[d.id]=d.data()});gf=true;emit()},onErr);
+      weeks.onSnapshot(s=>{w={};s.forEach(d=>{w[d.id]=d.data()});gw=true;emit()},onErr);
+    },
+    saveWeek:(id,d)=>weeks.doc(id).set(d),
+    deleteWeek:id=>weeks.doc(id).delete(),
+    saveFamily:(id,d)=>fams.doc(id).set(d)
+  };
+}
+function askCode(msg){
+  return new Promise(res=>{
+    const g=$('#gate');g.hidden=false;$('#gateMsg').textContent=msg||'';
+    $('#gateForm').onsubmit=e=>{
+      e.preventDefault();const c=$('#gateCode').value.trim();
+      if(!/^[A-Za-z0-9_-]{6,40}$/.test(c)){$('#gateMsg').textContent='영문·숫자 6자 이상으로 입력해 주세요.';return}
+      g.hidden=true;res(c);
+    };
+  });
+}
+
+/* ============ 인증하기 ============ */
+function famWeekKeys(fid){
+  const keys=new Set();
+  Object.keys(S.weeks).forEach(k=>{if(S.weeks[k].famId===fid)keys.add(k)});
+  Object.keys(drafts).forEach(k=>{if(drafts[k].famId===fid)keys.add(k)});
+  return [...keys].sort((a,b)=>modelOf(b).weekStart.localeCompare(modelOf(a).weekStart));
+}
+function weekOptions(fid){
+  const have=new Set(famWeekKeys(fid).map(k=>modelOf(k).weekStart));
+  const cur=mondayOf(new Date()),out=[];
+  for(let i=3;i>=-8;i--){const ws=addDays(cur,i*7);if(!have.has(ws))out.push(ws)}
+  return {out,cur,def:out.includes(cur)?cur:out[0]};
+}
+function kidForm(k,ki){
+  return `<section class="kid" data-k="${ki}">
+    <div class="kid-h"><input class="fld name" data-f="name" placeholder="아이 이름" value="${esc(k.name)}" maxlength="12" aria-label="아이 이름" autocomplete="off"><span class="star" data-star>★ ${kidTalents(k)}</span><button class="x" data-act="delKid" aria-label="아이 삭제">✕</button></div>
+    ${ITEMS.map((it,ii)=>`<div class="item" data-i="${ii}">
+      <div class="item-h"><span class="no">${ii+1}</span>${it.name}</div>
+      <input class="fld" data-f="goal" placeholder="${esc(it.ph)}" value="${esc(k.items[ii].goal)}" aria-label="${it.name} 주간 목표" autocomplete="off">
+      <div class="days">${DAYS.map((d,di)=>`<label class="day"><input type="checkbox" data-f="day" data-d="${di}" ${k.items[ii].days[di]?'checked':''} aria-label="${it.name} ${d}요일"><span class="dn">${d}</span><span class="mk"></span></label>`).join('')}</div>
+    </div>`).join('')}
+    <label class="lbl">느낀점<textarea class="fld" data-f="note" rows="3" placeholder="이번 주 영어 공부하며 느낀 점을 적어 주세요">${esc(k.note)}</textarea></label>
+  </section>`;
+}
+function weekCard(key){
+  const w=modelOf(key),open=ui.open.has(key),saved=!!S.weeks[key],dirty=!!drafts[key];
+  return `<article class="wk ${open?'open':''}" data-key="${key}">
+    <button class="wk-h" data-act="toggle" aria-expanded="${open}"><span class="wk-t"><b>${weekLabel(w.weekStart)}</b><small>아이 ${w.kids.length}명 · <span data-total>★ ${weekTalents(w)}</span> · <i class="st ${dirty?'warn':''}" data-st>${dirty?(saved?'수정 중':'저장 전'):'저장됨'}</i></small></span><span class="chev"></span></button>
+    <div class="wk-b" ${open?'':'hidden'}>
+      ${key==='__new'?`<label class="lbl" for="nwSel" style="margin-top:14px">주간 선택</label><select id="nwSel" class="fld">${weekChoices(w.weekStart)}</select>`:''}
+      ${w.kids.map(kidForm).join('')}
+      <button class="btn add" data-act="addKid">＋ 아이 추가</button>
+      <div class="actions">${saved?'<button class="btn danger-o" data-act="delWeek">주간 삭제</button>':''}<button class="btn" data-act="reset">초기화</button><button class="btn primary" data-act="save">저장</button></div>
+    </div>
+  </article>`;
+}
+const normName=s=>String(s||'').replace(/\s/g,'').toLowerCase();
+function resolveFam(){
+  const n=normName(ui.famName);if(!n)return '';
+  const f=famList().find(f=>normName(f.name)===n);return f?f.id:'';
+}
+function newDraft(){
+  if(!drafts.__new)drafts.__new={famId:'',weekStart:mondayOf(new Date()),kids:[blankKid('')]};
+  const d=drafts.__new;
+  const untouched=d.kids.every(k=>!k.name&&!k.note&&k.items.every(i=>!i.goal&&i.days.every(x=>!x)));
+  if(ui.famId&&untouched){const r=S.families[ui.famId].roster||[];if(r.length)d.kids=r.map(n=>blankKid(n))}
+  return d;
+}
+function weekChoices(sel){
+  const have=new Set(ui.famId?famWeekKeys(ui.famId).map(k=>modelOf(k).weekStart):[]);
+  const cur=mondayOf(new Date()),out=[];
+  for(let i=3;i>=-8;i--){const ws=addDays(cur,i*7);if(!have.has(ws)||ws===sel)out.push(ws)}
+  return out.map(ws=>`<option value="${ws}" ${ws===sel?'selected':''}>${weekLabel(ws)}${ws===cur?' (이번 주)':''}</option>`).join('');
+}
+function renderWrite(){
+  const el=$('#v-write');
+  if(!S.ready){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
+  if(!ui.famTouched&&!ui.famName)ui.famName=ls.get('kc-fam')||'';
+  ui.famId=resolveFam();
+  const fams=famList(),adding=ui.addFam||!fams.length;
+  let h=`<div class="panel"><span class="lbl">가정 이름</span>`;
+  if(fams.length)h+=`<div class="chips" style="margin-bottom:${adding?'12px':'0'}">${fams.map(f=>`<button class="chip ${ui.famId===f.id&&!ui.addFam?'on':''}" data-act="pickFam" data-id="${f.id}">${esc(f.name)}</button>`).join('')}<button class="chip ${adding?'on':''}" data-act="addFam">＋ 가정 추가</button></div>`;
+  if(adding)h+=`<input id="famName" class="fld" list="famDl" value="${esc(ui.famName)}" placeholder="새 가정 이름 (예: 김하준네)" maxlength="20" autocomplete="off" aria-label="가정 이름"><datalist id="famDl">${fams.map(f=>`<option value="${esc(f.name)}"></option>`).join('')}</datalist><p class="hint" style="text-align:left;padding:8px 0 0">${fams.length?'새 가정 이름을 쓰세요. 저장하면 위에 이름 버블이 생기고 이 칸은 접혀요.':'처음이면 가정 이름을 쓰고 아래에 아이 이름과 인증을 입력하세요. 저장하면 이름 버블이 생겨요.'}</p>`;
+  h+='</div>';
+  const keys=ui.famId?famWeekKeys(ui.famId):[];
+  if(!ui.famId&&!adding){
+    h+='<div class="empty">내 가정 이름을 눌러 주세요.</div>';
+  }else if(keys.length){
+    h+=`<div class="sec-head" id="formTop"><h2>${esc(famName(ui.famId))} 주간 인증</h2><button class="btn primary" data-act="toggleAddWeek">＋ 새 주간 추가</button></div>`;
+    if(ui.addingWeek){
+      const wo=weekOptions(ui.famId);
+      h+=wo.out.length?`<div class="panel"><label class="lbl" for="newWeekSel">주간 선택</label><select id="newWeekSel" class="fld">${wo.out.map(ws=>`<option value="${ws}" ${ws===wo.def?'selected':''}>${weekLabel(ws)}${ws===wo.cur?' (이번 주)':''}</option>`).join('')}</select><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-act="cancelAddWeek">취소</button><button class="btn primary" data-act="confirmAddWeek">주간 추가</button></div></div>`:`<div class="panel hint">추가할 수 있는 주간이 없어요.</div>`;
+    }
+    h+=keys.map(weekCard).join('');
+  }else{
+    newDraft();
+    h+=`<div class="sec-head" id="formTop"><h2>${ui.famId?esc(famName(ui.famId))+' ':''}이번 주 인증 쓰기</h2></div>`+weekCard('__new');
+  }
+  el.innerHTML=h;
+}
+function markDirty(key){
+  const c=$(`.wk[data-key="${key}"]`);if(!c)return;
+  const st=c.querySelector('[data-st]');st.textContent=S.weeks[key]?'수정 중':'저장 전';st.classList.add('warn');
+}
+function arm(b,label){
+  if(b.dataset.armed)return true;
+  b.dataset.armed='1';b.dataset.orig=b.textContent;b.textContent=label;
+  setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.orig}},3000);
+  return false;
+}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+
+async function saveWeek(origKey,btn){
+  const w=modelOf(origKey);
+  const kids=w.kids.map(k=>({name:k.name.trim(),note:k.note.trim(),items:k.items.map(it=>({goal:it.goal.trim(),days:it.days.map(v=>v?1:0)}))})).filter(k=>k.name);
+  let famId=w.famId,key=origKey,newFam=false;
+  if(origKey==='__new'){
+    const name=(ui.famName||'').trim();
+    if(!name){toast('가정 이름을 입력해 주세요');const f=$('#famName');if(f)f.focus();return}
+    famId=resolveFam();
+    if(!famId){famId='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.families[famId]={name,roster:[],createdAt:Date.now()};newFam=true}
+    key=wid(famId,w.weekStart);
+    if(S.weeks[key]){toast('이 가정은 그 주간을 이미 올렸어요. 다른 주간을 고르거나 아래에서 수정해 주세요');return}
+  }
+  if(!kids.length){if(newFam)delete S.families[famId];toast('아이 이름을 입력해 주세요');return}
+  const doc={famId,weekStart:w.weekStart,kids,savedAt:Date.now()};
+  const famBase=Object.assign({},S.families[famId]);
+  const prev=S.weeks[key];
+  btn.disabled=true;btn.textContent='저장 중…';
+  try{
+    S.weeks[key]=doc;
+    await withTimeout(store.saveWeek(key,doc),12000);
+    delete drafts[origKey];
+    const newest=Object.keys(S.weeks).filter(k=>S.weeks[k].famId===famId).reduce((m,k)=>S.weeks[k].weekStart>m?S.weeks[k].weekStart:m,'');
+    if(newFam||w.weekStart>=newest){
+      const fam=Object.assign({},famBase,{roster:kids.map(k=>k.name)});
+      S.families[famId]=fam;
+      try{await withTimeout(store.saveFamily(famId,fam),8000)}catch(e){}
+    }
+    if(origKey==='__new'){ls.set('kc-fam',famBase.name);ui.addFam=false}
+  }catch(err){
+    if(prev)S.weeks[key]=prev;else delete S.weeks[key];
+    if(newFam)delete S.families[famId];
+    btn.disabled=false;btn.textContent='저장';
+    toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요');
+    return;
+  }
+  ui.openView.add(key);ui.viewMode='week';
+  setTab('view');toast('저장했어요. 달란트 ★ '+weekTalents(doc));
+}
+
+/* ============ 인증보기 ============ */
+function tbl(k){
+  return `<div class="tbw"><table class="tb"><thead><tr><th></th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${ITEMS.map((it,ii)=>{
+    const x=k.items[ii];
+    return `${x.goal?`<tr class="g"><td colspan="8">${esc(x.goal)}</td></tr>`:''}<tr><th scope="row">${it.short}</th>${x.days.map(v=>`<td class="${v?'on':''}">${v?'✓':''}</td>`).join('')}</tr>`;
+  }).join('')}</tbody></table></div>${k.note?`<p class="note">${esc(k.note)}</p>`:''}`;
+}
+const kidCard = k=>`<div class="kc"><div class="kc-h"><b>${esc(k.name)}</b><span class="star">★ ${kidTalents(k)}달란트</span></div>${tbl(k)}</div>`;
+function viewWeeks(){
+  const all=allWeeks();
+  const list=all.sort((a,b)=>b.weekStart.localeCompare(a.weekStart)||famName(a.famId).localeCompare(famName(b.famId),'ko'));
+  if(!list.length)return '<div class="empty">아직 올라온 인증이 없어요.<br>인증하기에서 이번 주를 올려 보세요.</div>';
+  if(!ui.viewInit){ui.openView.add(list[0].id);ui.viewInit=true}
+  return list.map(w=>{
+    const open=ui.openView.has(w.id);
+    return `<article class="wk view ${open?'open':''}" data-ws="${esc(w.id)}"><button class="wk-h" data-act="vtoggle" aria-expanded="${open}"><span class="wk-t"><b>${esc(famName(w.famId))} · ${weekLabel(w.weekStart)}</b><small>아이 ${w.kids.length}명</small></span><span class="chev"></span></button>
+      <div class="wk-b" ${open?'':'hidden'}>${w.kids.map(kidCard).join('')}</div></article>`;
+  }).join('');
+}
+function kidIndex(){
+  const m=new Map();
+  allWeeks().forEach(w=>w.kids.forEach(k=>{const key=w.famId+'|'+k.name;if(!m.has(key))m.set(key,{key,famId:w.famId,name:k.name})}));
+  return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+}
+function viewKids(){
+  const kids=kidIndex();
+  if(!kids.length)return '<div class="empty">아직 올라온 인증이 없어요.</div>';
+  const dup=n=>kids.filter(x=>x.name===n).length>1;
+  let h=`<div class="chips">${kids.map(x=>`<button class="chip ${ui.viewKid===x.key?'on':''}" data-act="pickKid" data-key="${esc(x.key)}">${esc(x.name)}${dup(x.name)?`<small>${esc(famName(x.famId))}</small>`:''}</button>`).join('')}</div>`;
+  const sel=kids.find(x=>x.key===ui.viewKid);
+  if(!sel)return h+'<p class="hint">아이 이름을 누르면 그 아이의 인증이 최신 주간부터 나와요.</p>';
+  const rows=[];
+  allWeeks().filter(w=>w.famId===sel.famId).sort((a,b)=>b.weekStart.localeCompare(a.weekStart)).forEach(w=>{const k=w.kids.find(k=>k.name===sel.name);if(k)rows.push({ws:w.weekStart,k})});
+  const total=rows.reduce((a,r)=>a+kidTalents(r.k),0);
+  h+=`<div class="kid-sum"><div><b>${esc(sel.name)}</b><small>${esc(famName(sel.famId))} · 인증 ${rows.length}주</small></div><span class="star">누적 ★ ${total}달란트</span></div>`;
+  h+=rows.map(r=>`<div class="kc"><div class="kc-h"><b>${weekLabel(r.ws)}</b><span class="star">★ ${kidTalents(r.k)}</span></div>${tbl(r.k)}</div>`).join('');
+  return h;
+}
+function renderView(){
+  const el=$('#v-view');
+  if(!S.ready){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
+  el.innerHTML=`<div class="seg"><button data-act="mode" data-mode="week" aria-pressed="${ui.viewMode==='week'}">주간별</button><button data-act="mode" data-mode="kid" aria-pressed="${ui.viewMode==='kid'}">아이별</button></div>`+(ui.viewMode==='week'?viewWeeks():viewKids());
+}
+
+/* ============ 종합 ============ */
+function totalsIn(from,to){
+  const res={};
+  allWeeks().forEach(w=>w.kids.forEach(k=>{
+    const n=kidTalentsIn(k,w.weekStart,from,to);
+    if(!res[w.famId])res[w.famId]={};
+    res[w.famId][k.name]=(res[w.famId][k.name]||0)+n;
+  }));
+  return res;
+}
+function renderSumRes(){
+  const {from,to}=ui.range,box=$('#sumRes');if(!box)return;
+  if(!from||!to||from>to){box.innerHTML='<div class="empty">시작 날짜가 종료 날짜보다 늦어요.</div>';return}
+  const t=totalsIn(from,to);
+  const fids=Object.keys(t).sort((a,b)=>famName(a).localeCompare(famName(b),'ko'));
+  if(!fids.length){box.innerHTML='<div class="empty">올라온 인증이 아직 없어요.</div>';return}
+  let grand=0,kc=0;fids.forEach(f=>Object.keys(t[f]).forEach(n=>{grand+=t[f][n];kc++}));
+  box.innerHTML=`<div class="grand"><div><small>${dots(from)} ~ ${dots(to)}</small><div>전체 달란트 · 가정 ${fids.length} · 아이 ${kc}명</div></div><div class="n">${grand}</div></div>`+
+    fids.map(f=>{
+      const names=Object.keys(t[f]).sort((a,b)=>a.localeCompare(b,'ko'));
+      return `<div class="panel" style="margin:12px 0"><div class="fam-h"><h3>${esc(famName(f))}</h3></div><div class="tiles">${names.map(n=>`<div class="tile"><div class="nm">${esc(n)}</div><div class="n">${t[f][n]}</div><small>달란트</small></div>`).join('')}</div></div>`;
+    }).join('');
+}
+function pdfKidOptions(famSel){
+  const kids=kidIndex().filter(x=>!famSel||x.famId===famSel);
+  return '<option value="">전체 아이</option>'+kids.map(x=>`<option value="${esc(x.key)}">${esc(x.name)}${famSel?'':' · '+esc(famName(x.famId))}</option>`).join('');
+}
+function renderSum(){
+  const el=$('#v-sum');
+  if(!S.ready){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
+  if(!ui.rangeTouched){const e=allWeeks().map(w=>w.weekStart).sort()[0];ui.range={from:e||addDays(todayIso(),-90),to:todayIso()}}
+  el.innerHTML=`<div class="panel"><div class="sec-head" style="margin-top:0"><h2>달란트 누적 합계</h2></div>
+    <div class="two"><div><label class="lbl" for="rFrom">시작 날짜</label><input id="rFrom" type="date" class="fld" value="${ui.range.from}"></div><div><label class="lbl" for="rTo">종료 날짜</label><input id="rTo" type="date" class="fld" value="${ui.range.to}"></div></div>
+    <button class="btn primary" style="width:100%;margin-top:12px" data-act="sumGo">조회</button></div>
+    <div id="sumRes"></div>
+    <div class="panel"><div class="sec-head" style="margin-top:0"><h2>인증 내용 PDF</h2></div>
+    <div class="two"><div><label class="lbl" for="pdfFam">가정</label><select id="pdfFam" class="fld"><option value="">전체 가정</option>${famList().map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></div>
+    <div><label class="lbl" for="pdfKid">아이</label><select id="pdfKid" class="fld">${pdfKidOptions('')}</select></div></div>
+    <p class="hint" style="text-align:left;padding:8px 0 0">위에서 고른 기간으로 만들어요.</p>
+    <button class="btn primary" style="width:100%;margin-top:6px" data-act="pdf">PDF 저장</button>
+    <p class="hint" style="text-align:left;padding:8px 0 0">인쇄 창에서 “PDF로 저장”을 고르세요. 아이폰은 인쇄 화면에서 미리보기를 두 손가락으로 벌린 뒤 공유 → 파일에 저장을 누르면 돼요.</p></div>`;
+  renderSumRes();
+}
+function buildPrint(){
+  const {from,to}=ui.range,famSel=$('#pdfFam').value,kidSel=$('#pdfKid').value;
+  let kf='',kn='';if(kidSel){const p=kidSel.split('|');kf=p[0];kn=p.slice(1).join('|')}
+  const ws=allWeeks().filter(w=>w.weekStart<=to&&addDays(w.weekStart,6)>=from&&(!famSel||w.famId===famSel)&&(!kf||w.famId===kf));
+  const byFam={};
+  ws.forEach(w=>w.kids.forEach(k=>{
+    if(kn&&k.name!==kn)return;
+    ((byFam[w.famId]=byFam[w.famId]||{})[k.name]=byFam[w.famId][k.name]||[]).push({ws:w.weekStart,k});
+  }));
+  const fids=Object.keys(byFam).sort((a,b)=>famName(a).localeCompare(famName(b),'ko'));
+  if(!fids.length)return false;
+  const scope=(famSel?famName(famSel):'전체 가정')+(kn?` · ${kn}`:'');
+  $('#printArea').innerHTML=`<h1>신촌연합교회 Kids Camp</h1><p class="meta">영어 인증 기록 · ${esc(scope)} · ${dots(from)} ~ ${dots(to)} · 출력일 ${dots(todayIso())}</p>`+
+    fids.map(f=>`<section><h2>${esc(famName(f))}</h2>${Object.keys(byFam[f]).sort((a,b)=>a.localeCompare(b,'ko')).map(n=>{
+      const rows=byFam[f][n].sort((a,b)=>a.ws.localeCompare(b.ws));
+      const tot=rows.reduce((a,r)=>a+kidTalentsIn(r.k,r.ws,from,to),0);
+      return `<h3>${esc(n)}<span>기간 달란트 합계 ★ ${tot}</span></h3>${rows.map(r=>`<div class="pw"><div class="pwh">${weekLabel(r.ws)} · 주간 ★ ${kidTalents(r.k)}</div>${tbl(r.k)}</div>`).join('')}`;
+    }).join('')}</section>`).join('');
+  return true;
+}
+window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
+
+/* ============ 화면 전환과 이벤트 ============ */
+function renderAll(){renderWrite();if(ui.tab==='view')renderView();if(ui.tab==='sum')renderSum()}
+function setTab(t){
+  ui.tab=t;
+  ['write','view','sum'].forEach(x=>{$('#v-'+x).hidden=x!==t;$('#t-'+x).setAttribute('aria-selected',String(x===t))});
+  if(t==='write')renderWrite();if(t==='view')renderView();if(t==='sum')renderSum();
+  window.scrollTo({top:0});
+}
+let pending=false;
+const isEditing=()=>{const a=document.activeElement;return !!(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('main'))};
+function onData(st){
+  S=st;S.ready=true;
+  if(isEditing()){pending=true;return}
+  renderAll();
+}
+document.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{if(!isEditing()){pending=false;renderAll()}},250)});
+
+const keyOf = t=>{const c=t.closest('.wk');return c&&c.dataset.key};
+const vw=$('#v-write');
+vw.addEventListener('input',e=>{
+  const t=e.target,f=t.dataset.f;if(!f||f==='day')return;
+  const key=keyOf(t);if(!key)return;
+  const k=ensureDraft(key).kids[+t.closest('.kid').dataset.k];
+  if(f==='name')k.name=t.value;
+  else if(f==='goal')k.items[+t.closest('.item').dataset.i].goal=t.value;
+  else if(f==='note')k.note=t.value;
+  markDirty(key);
+});
+vw.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='famName'){
+    const before=ui.famId;ui.famName=t.value.trim();ui.famTouched=true;
+    if(ui.famName)ls.set('kc-fam',ui.famName);
+    if(resolveFam()!==before){ui.addingWeek=false;renderWrite()}
+    return;
+  }
+  if(t.id==='nwSel'){drafts.__new.weekStart=t.value;renderWrite();return}
+  if(t.dataset.f==='day'){
+    const key=keyOf(t);if(!key)return;
+    const d=ensureDraft(key),kidEl=t.closest('.kid'),k=d.kids[+kidEl.dataset.k];
+    k.items[+t.closest('.item').dataset.i].days[+t.dataset.d]=t.checked?1:0;
+    kidEl.querySelector('[data-star]').textContent='★ '+kidTalents(k);
+    t.closest('.wk').querySelector('[data-total]').textContent='★ '+weekTalents(d);
+    markDirty(key);
+  }
+});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act,card=b.closest('.wk'),key=card&&card.dataset.key;
+  switch(act){
+    case 'tab':setTab(b.dataset.tab);break;
+    case 'toggle':{
+      const open=!ui.open.has(key);open?ui.open.add(key):ui.open.delete(key);
+      card.classList.toggle('open',open);card.querySelector('.wk-b').hidden=!open;b.setAttribute('aria-expanded',String(open));break;
+    }
+    case 'vtoggle':{
+      const s=card.dataset.ws,open=!ui.openView.has(s);open?ui.openView.add(s):ui.openView.delete(s);
+      card.classList.toggle('open',open);card.querySelector('.wk-b').hidden=!open;b.setAttribute('aria-expanded',String(open));break;
+    }
+    case 'pickFam':{
+      const f=S.families[b.dataset.id];if(!f)return;
+      ui.famName=f.name;ui.famTouched=true;ui.addFam=false;ui.addingWeek=false;delete drafts.__new;
+      ls.set('kc-fam',f.name);renderWrite();
+      const t=$('#formTop');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});break;
+    }
+    case 'addFam':{
+      ui.addFam=true;ui.famName='';ui.famTouched=true;ui.addingWeek=false;delete drafts.__new;
+      renderWrite();const n=$('#famName');if(n)n.focus();break;
+    }
+    case 'toggleAddWeek':ui.addingWeek=!ui.addingWeek;renderWrite();break;
+    case 'cancelAddWeek':ui.addingWeek=false;renderWrite();break;
+    case 'confirmAddWeek':{
+      const ws=$('#newWeekSel').value,k=wid(ui.famId,ws),roster=(S.families[ui.famId].roster||[]);
+      drafts[k]={famId:ui.famId,weekStart:ws,kids:(roster.length?roster:['']).map(n=>blankKid(n))};
+      ui.open.add(k);ui.addingWeek=false;renderWrite();
+      const c=$(`.wk[data-key="${k}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});break;
+    }
+    case 'addKid':{
+      ensureDraft(key).kids.push(blankKid(''));renderWrite();
+      const n=$(`.wk[data-key="${key}"] .kid:last-of-type .name`);if(n)n.focus();break;
+    }
+    case 'delKid':{
+      if(!arm(b,'삭제?'))return;
+      const d=ensureDraft(key);d.kids.splice(+b.closest('.kid').dataset.k,1);renderWrite();break;
+    }
+    case 'reset':{
+      if(!arm(b,'정말 초기화?'))return;
+      const d=ensureDraft(key);d.kids=d.kids.map(k=>blankKid(k.name));renderWrite();toast('체크와 글을 모두 비웠어요. 저장하기 전에는 바뀌지 않아요');break;
+    }
+    case 'delWeek':{
+      if(!arm(b,'정말 삭제?'))return;
+      store.deleteWeek(key).catch(()=>{});delete S.weeks[key];delete drafts[key];ui.open.delete(key);renderAll();toast('주간을 삭제했어요');break;
+    }
+    case 'save':saveWeek(key,b);break;
+    case 'mode':ui.viewMode=b.dataset.mode;renderView();break;
+    case 'pickKid':ui.viewKid=b.dataset.key;renderView();break;
+    case 'sumGo':ui.rangeTouched=true;ui.range={from:$('#rFrom').value,to:$('#rTo').value};renderSumRes();break;
+    case 'pdf':{
+      ui.rangeTouched=true;ui.range={from:$('#rFrom').value,to:$('#rTo').value};
+      if(!ui.range.from||ui.range.from>ui.range.to){toast('기간을 확인해 주세요');return}
+      renderSumRes();
+      if(!buildPrint()){toast('선택한 조건에 맞는 인증이 없어요');return}
+      window.print();break;
+    }
+    case 'clearDemo':if(store&&store.clearAll){store.clearAll();toast('예시를 지웠어요')}break;
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='pdfFam')$('#pdfKid').innerHTML=pdfKidOptions(e.target.value);
+  if(e.target.id==='rFrom'||e.target.id==='rTo'){ui.rangeTouched=true;ui.range={from:$('#rFrom').value,to:$('#rTo').value};renderSumRes()}
+});
+
+/* ============ 시작 ============ */
+async function boot(){
+  renderAll();
+  const slow=setTimeout(()=>{if(!S.ready)$('#v-write').innerHTML='<div class="empty">데이터를 불러오지 못했어요.<br>인터넷 연결과 접속 코드를 확인해 주세요.<br><br><button class="btn" onclick="localStorage.removeItem(\'kc-code\');location.reload()">접속 코드 다시 입력</button></div>'},12000);
+  try{
+    if(FIREBASE_CONFIG.apiKey){
+      const m=location.hash.match(/k=([A-Za-z0-9_-]{6,40})/);
+      if(m){ls.set('kc-code',m[1]);history.replaceState(null,'',location.pathname+location.search)}
+      let code=ls.get('kc-code');
+      if(!code){code=await askCode();ls.set('kc-code',code)}
+      store=await makeFirebaseStore(code);
+      store.subscribe(onData,err=>{
+        if(err&&err.code==='permission-denied'){ls.del('kc-code');toast('접속 코드를 확인해 주세요');setTimeout(()=>location.reload(),1200)}
+      });
+    }else{
+      store=makeLocalStore();$('#demo').hidden=false;store.subscribe(onData);
+    }
+  }catch(err){
+    $('#v-write').innerHTML='<div class="empty">연결하지 못했어요.<br>Firebase 설정값과 인터넷 연결을 확인해 주세요.</div>';
+  }
+  clearTimeout(slow);
+}
+boot();
+</script>
+</body>
+</html>
