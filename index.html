@@ -106,14 +106,13 @@ textarea.fld{resize:vertical;line-height:1.5}
 .kc-h b{font-size:16px}
 .tbw{overflow-x:auto}
 .tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:8px}
-.tb th,.tb td{border:0.8px solid rgba(60,72,30,.2);padding:7px 0;text-align:center}
-.tb tr>:nth-child(5){border-right-color:rgba(60,72,30,.1)}
-.tb tr>:nth-child(6){border-left-color:rgba(60,72,30,.1)}
+.tb th,.tb td{border:1px solid rgba(60,72,30,.15);padding:7px 0;text-align:center}
 .tb thead th{color:var(--muted);font-size:12px;background:#f1f4e6}
-.tb th:first-child{width:24%;text-align:left;padding-left:8px}
+.tb th:first-child{width:34%;text-align:left;padding:7px 4px 7px 8px}
+.tb .ic{font-weight:400;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35;overflow-wrap:anywhere}
 .tb tbody th{font-weight:700}
 .tb td.on{color:#4d6b05;font-weight:700;font-size:15px}
-.tb tr.g td{text-align:left;padding:9px 8px 5px;color:var(--ink);font-size:13px;font-weight:500}
+.tb tr.g td{text-align:left;padding:6px 8px 9px;color:var(--ink);font-size:13px;font-weight:500}
 .sec-head{scroll-margin-top:120px}
 .note{background:#fafde8;border:1px solid #e2ecb0;border-radius:10px;padding:10px 12px;margin:10px 0 0;white-space:pre-wrap;font-size:14px}
 
@@ -125,6 +124,7 @@ textarea.fld{resize:vertical;line-height:1.5}
 .tile .nm{font-size:14px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 .tile .n{font:700 30px/1.15 var(--display);color:var(--brand-d)}
 .tile small{color:var(--muted);font-size:12px}
+.tile .fm{color:var(--muted);font-size:11px;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two>div{min-width:0}
 
@@ -197,9 +197,15 @@ const FB_VER = '10.12.5';
 const ITEMS = [
   {name:'교재 및 놀이', short:'교재·놀이', ph:'예: 알파벳 카드 놀이 매일 10분'},
   {name:'영상 및 노래', short:'영상·노래', ph:'예: 영어 동요 하루 1곡 따라 부르기'},
-  {name:'영어책',       short:'영어책',     ph:'예: 영어책 하루 1권 읽기'}
+  {name:'영어책',       short:'영어책',     ph:'예: 영어책 하루 1권 읽기'},
+  {name:'시편 23편 암송',    short:'시편 23편 암송',  ph:''}
 ];
-const DAYS = ['월','화','수','목','금','토','일'];
+/* 4번 항목(시편 암송)은 2027년 1월까지의 주간에만 있고, 2월 첫 주(1/31 시작)부터는 3개 항목 */
+const PSALM_UNTIL='2027-01-30';
+const itemOf=ii=>ITEMS[ii];
+const defaultGoal=()=>'';
+const itemCount=ws=>(!ws||ws<=PSALM_UNTIL)?ITEMS.length:ITEMS.length-1;
+const DAYS = ['일','월','화','수','목','금','토'];
 
 /* ============ 도우미 ============ */
 const $ = (s,r=document)=>r.querySelector(s);
@@ -208,11 +214,13 @@ const pad = n=>String(n).padStart(2,'0');
 const iso = d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse = s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
 const addDays = (s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
-const mondayOf = d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
+const weekStartOf = d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return iso(x)};
 const todayIso = ()=>iso(new Date());
 const md = s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}`};
 const weekLabel = ws=>{const a=parse(ws),e=parse(addDays(ws,6)),m=d=>`${d.getMonth()+1}.${d.getDate()}`;return `${a.getFullYear()}.${m(a)}-${a.getFullYear()===e.getFullYear()?'':e.getFullYear()+'.'}${m(e)}`};
 const dots = s=>s.replace(/-/g,'.');
+/* 주간이 끝나고 한 달이 지나면 수정 불가 */
+const isLocked = ws=>{const e=parse(addDays(ws,6));e.setMonth(e.getMonth()+1);e.setHours(23,59,59,999);return new Date()>e};
 const clone = o=>JSON.parse(JSON.stringify(o));
 const ls = {
   get(k){try{return localStorage.getItem(k)}catch(e){return null}},
@@ -223,7 +231,7 @@ let toastTimer;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
 
 /* ============ 데이터 모양 ============ */
-const blankKid = (name='')=>({name,items:ITEMS.map(()=>({goal:'',days:[0,0,0,0,0,0,0]})),note:''});
+const blankKid = (name='',ws)=>({name,items:ITEMS.map((_,ii)=>({goal:defaultGoal(ii,ws),days:[0,0,0,0,0,0,0]})),note:''});
 const kidTalents = k=>k.items.reduce((a,it)=>a+it.days.reduce((x,y)=>x+(y?1:0),0),0);
 const kidTalentsIn = (k,ws,from,to)=>{let n=0;k.items.forEach(it=>it.days.forEach((v,i)=>{if(v){const d=addDays(ws,i);if(d>=from&&d<=to)n++}}));return n};
 const weekTalents = w=>w.kids.reduce((a,k)=>a+kidTalents(k),0);
@@ -232,7 +240,7 @@ const wid = (fid,ws)=>`${fid}_${ws}`;
 let S = {families:{},weeks:{},ready:false};
 let store = null;
 const drafts = {};  /* 저장 전 작성 내용: 키 → {famId, weekStart, kids} */
-const ui = {tab:'write',famId:'',famName:'',addFam:false,famTouched:false,addingWeek:false,open:new Set(['__new']),
+const ui = {sumKid:'',sumFam:'',tab:'write',famId:'',famName:'',addFam:false,famTouched:false,addingWeek:false,open:new Set(['__new']),
   viewMode:'week',viewKid:null,openView:new Set(),viewInit:false,range:{from:'',to:''},rangeTouched:false};
 
 const famName = id=>(S.families[id]&&S.families[id].name)||'(이름 없음)';
@@ -246,9 +254,19 @@ function ensureDraft(key){
 
 /* ============ 저장소: 미리보기(이 기기) / Firebase(모두 함께) ============ */
 function seedData(){
-  const cur = mondayOf(new Date());
-  const fams = {fdemo1:{name:'예시 · 김하준네',roster:['하준','하린']},fdemo2:{name:'예시 · 박서윤네',roster:['서윤']}};
-  const goals = [['알파벳 카드 놀이 매일 10분','영어 동요 하루 1곡','영어책 하루 1권'],['워크북 하루 2쪽','영어 만화 20분','그림책 3권 읽기']];
+  const cur = weekStartOf(new Date());
+  const fams = {
+    fdemo1:{name:'김하준네',roster:['김하준', '김하린', '김하율']},
+    fdemo2:{name:'박서윤네',roster:['박서윤']},
+    fdemo3:{name:'이도윤네',roster:['이도윤', '이도하']},
+    fdemo4:{name:'최지아네',roster:['최지아', '최지우', '최지민']},
+    fdemo5:{name:'정민준네',roster:['정민준', '정민서']},
+    fdemo6:{name:'강예준네',roster:['강예준']},
+    fdemo7:{name:'윤시우네',roster:['윤시우', '윤시아']},
+    fdemo8:{name:'한지호네',roster:['한지호', '한지안']},
+    fdemo9:{name:'오서준네',roster:['오서준']}
+  };
+  const goals = [['알파벳 카드 놀이 매일 10분','영어 동요 하루 1곡','영어책 하루 1권',''],['워크북 하루 2쪽','영어 만화 20분','그림책 3권 읽기','']];
   const notes = ['동요를 따라 부르며 즐거워했어요.','처음에는 어려워했지만 점점 자신 있게 읽어요.','주말에 함께 책 읽는 시간이 좋았어요.'];
   let n=7; const rnd=()=>{n=(n*48271)%2147483647;return n/2147483647};
   const weeks={};
@@ -257,7 +275,7 @@ function seedData(){
       const ws=addDays(cur,-7*b);
       weeks[wid(fid,ws)]={famId:fid,weekStart:ws,savedAt:Date.now(),kids:fams[fid].roster.map((nm,ki)=>({
         name:nm,note:notes[(b+ki)%3],
-        items:[0,1,2].map(ii=>({goal:goals[ki%2][ii],days:[0,1,2,3,4,5,6].map(()=>rnd()<.62?1:0)}))
+        items:ITEMS.map((_,ii)=>({goal:goals[ki%2][ii]||'',days:[0,1,2,3,4,5,6].map(()=>rnd()<.62?1:0)}))
       }))};
     }
   });
@@ -265,6 +283,7 @@ function seedData(){
 }
 function makeLocalStore(){
   let data=null; const subs=[];
+  if(ls.get('kc-ver')!=='sun7'){ls.del('kc-local');ls.del('kc-seeded');ls.set('kc-ver','sun7')}
   try{const raw=localStorage.getItem('kc-local');if(raw)data=JSON.parse(raw)}catch(e){}
   if(!data){data=ls.get('kc-seeded')?{families:{},weeks:{}}:seedData();ls.set('kc-seeded','1')}
   const persist=()=>{try{localStorage.setItem('kc-local',JSON.stringify(data))}catch(e){}};
@@ -320,30 +339,31 @@ function famWeekKeys(fid){
 }
 function weekOptions(fid){
   const have=new Set(famWeekKeys(fid).map(k=>modelOf(k).weekStart));
-  const cur=mondayOf(new Date()),out=[];
-  for(let i=3;i>=-8;i--){const ws=addDays(cur,i*7);if(!have.has(ws))out.push(ws)}
+  const cur=weekStartOf(new Date()),out=[];
+  for(let i=3;i>=-8;i--){const ws=addDays(cur,i*7);if(isLocked(ws))continue;if(!have.has(ws))out.push(ws)}
   return {out,cur,def:out.includes(cur)?cur:out[0]};
 }
-function kidForm(k,ki){
+function kidForm(k,ki,ws){
   return `<section class="kid" data-k="${ki}">
     <div class="kid-h"><input class="fld name" data-f="name" placeholder="아이 이름" value="${esc(k.name)}" maxlength="12" aria-label="아이 이름" autocomplete="off"><span class="star" data-star>★ ${kidTalents(k)}</span><button class="x" data-act="delKid" aria-label="아이 삭제">✕</button></div>
-    ${ITEMS.map((it,ii)=>`<div class="item" data-i="${ii}">
+    ${ITEMS.slice(0,itemCount(ws)).map((_,ii,_a,it=itemOf(ii,ws))=>`<div class="item" data-i="${ii}">
       <div class="item-h"><span class="no">${ii+1}</span>${it.name}</div>
-      <input class="fld" data-f="goal" placeholder="${esc(it.ph)}" value="${esc(k.items[ii].goal)}" aria-label="${it.name} 주간 목표" autocomplete="off">
+      ${ii===3?'':`<input class="fld" data-f="goal" placeholder="${esc(it.ph)}" value="${esc(k.items[ii].goal)}" aria-label="${it.name} 주간 목표" autocomplete="off">`}
       <div class="days">${DAYS.map((d,di)=>`<label class="day"><input type="checkbox" data-f="day" data-d="${di}" ${k.items[ii].days[di]?'checked':''} aria-label="${it.name} ${d}요일"><span class="dn">${d}</span><span class="mk"></span></label>`).join('')}</div>
     </div>`).join('')}
     <label class="lbl">느낀점<textarea class="fld" data-f="note" rows="3" placeholder="이번 주 영어 공부하며 느낀 점을 적어 주세요">${esc(k.note)}</textarea></label>
   </section>`;
 }
 function weekCard(key){
-  const w=modelOf(key),open=ui.open.has(key),saved=!!S.weeks[key],dirty=!!drafts[key];
+  const w=modelOf(key),open=ui.open.has(key),saved=!!S.weeks[key],dirty=!!drafts[key],locked=saved&&!dirty&&isLocked(w.weekStart);
   return `<article class="wk ${open?'open':''}" data-key="${key}">
-    <button class="wk-h" data-act="toggle" aria-expanded="${open}"><span class="wk-t"><b>${weekLabel(w.weekStart)}</b><small>아이 ${w.kids.length}명 · <span data-total>★ ${weekTalents(w)}</span> · <i class="st ${dirty?'warn':''}" data-st>${dirty?(saved?'수정 중':'저장 전'):'저장됨'}</i></small></span><span class="chev"></span></button>
+    <button class="wk-h" data-act="toggle" aria-expanded="${open}"><span class="wk-t"><b>${weekLabel(w.weekStart)}</b><small>아이 ${w.kids.length}명 · <span data-total>★ ${weekTalents(w)}</span> · <i class="st ${dirty?'warn':''}" data-st>${locked?'수정 마감':dirty?(saved?'수정 중':'저장 전'):'저장됨'}</i></small></span><span class="chev"></span></button>
     <div class="wk-b" ${open?'':'hidden'}>
+      ${locked?`<div style="margin-top:12px">${w.kids.map(k=>kidCard(k,w.weekStart)).join('')}</div><p class="hint">주간이 끝나고 한 달이 지나서 수정할 수 없어요.</p>`:`
       ${key==='__new'?`<label class="lbl" for="nwSel" style="margin-top:14px">주간 선택</label><select id="nwSel" class="fld">${weekChoices(w.weekStart)}</select>`:''}
-      ${w.kids.map(kidForm).join('')}
+      ${w.kids.map((k,ki)=>kidForm(k,ki,w.weekStart)).join('')}
       <button class="btn add" data-act="addKid">＋ 아이 추가</button>
-      <div class="actions">${saved?'<button class="btn danger-o" data-act="delWeek">주간 삭제</button>':''}<button class="btn" data-act="reset">초기화</button><button class="btn primary" data-act="save">저장</button></div>
+      <div class="actions">${saved?'<button class="btn danger-o" data-act="delWeek">주간 삭제</button>':''}<button class="btn" data-act="reset">초기화</button><button class="btn primary" data-act="save">저장</button></div>`}
     </div>
   </article>`;
 }
@@ -353,16 +373,16 @@ function resolveFam(){
   const f=famList().find(f=>normName(f.name)===n);return f?f.id:'';
 }
 function newDraft(){
-  if(!drafts.__new)drafts.__new={famId:'',weekStart:mondayOf(new Date()),kids:[blankKid('')]};
+  if(!drafts.__new)drafts.__new={famId:'',weekStart:weekStartOf(new Date()),kids:[blankKid('',weekStartOf(new Date()))]};
   const d=drafts.__new;
-  const untouched=d.kids.every(k=>!k.name&&!k.note&&k.items.every(i=>!i.goal&&i.days.every(x=>!x)));
-  if(ui.famId&&untouched){const r=S.families[ui.famId].roster||[];if(r.length)d.kids=r.map(n=>blankKid(n))}
+  const untouched=d.kids.every(k=>!k.name&&!k.note&&k.items.every((i,ii)=>(!i.goal||i.goal===defaultGoal(ii,d.weekStart))&&i.days.every(x=>!x)));
+  if(ui.famId&&untouched){const r=S.families[ui.famId].roster||[];if(r.length)d.kids=r.map(n=>blankKid(n,d.weekStart))}
   return d;
 }
 function weekChoices(sel){
   const have=new Set(ui.famId?famWeekKeys(ui.famId).map(k=>modelOf(k).weekStart):[]);
-  const cur=mondayOf(new Date()),out=[];
-  for(let i=3;i>=-8;i--){const ws=addDays(cur,i*7);if(!have.has(ws)||ws===sel)out.push(ws)}
+  const cur=weekStartOf(new Date()),out=[];
+  for(let i=3;i>=-8;i--){const ws=addDays(cur,i*7);if(isLocked(ws)&&ws!==sel)continue;if(!have.has(ws)||ws===sel)out.push(ws)}
   return out.map(ws=>`<option value="${ws}" ${ws===sel?'selected':''}>${weekLabel(ws)}${ws===cur?' (이번 주)':''}</option>`).join('');
 }
 function renderWrite(){
@@ -370,9 +390,9 @@ function renderWrite(){
   if(!S.ready){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
   if(!ui.famTouched&&!ui.famName)ui.famName=ls.get('kc-fam')||'';
   ui.famId=resolveFam();
-  const fams=famList(),adding=ui.addFam||!fams.length;
+  const fams=famList(),adding=ui.addFam||!ui.famId;
   let h=`<div class="panel"><span class="lbl">가정 이름</span>`;
-  if(fams.length)h+=`<div class="chips" style="margin-bottom:${adding?'12px':'0'}">${fams.map(f=>`<button class="chip ${ui.famId===f.id&&!ui.addFam?'on':''}" data-act="pickFam" data-id="${f.id}">${esc(f.name)}</button>`).join('')}<button class="chip ${adding?'on':''}" data-act="addFam">＋ 가정 추가</button></div>`;
+  if(fams.length)h+=`<div class="chips" style="margin-bottom:${adding?'12px':'0'}">${fams.map(f=>`<button class="chip ${ui.famId===f.id&&!ui.addFam?'on':''}" data-act="pickFam" data-id="${f.id}">${esc(f.name)}</button>`).join('')}${(ui.famId||ui.addFam)?`<button class="chip ${adding?'on':''}" data-act="addFam">＋ 가정 추가</button>`:''}</div>`;
   if(adding)h+=`<input id="famName" class="fld" list="famDl" value="${esc(ui.famName)}" placeholder="새 가정 이름 (예: 김하준네)" maxlength="20" autocomplete="off" aria-label="가정 이름"><datalist id="famDl">${fams.map(f=>`<option value="${esc(f.name)}"></option>`).join('')}</datalist><p class="hint" style="text-align:left;padding:8px 0 0">${fams.length?'새 가정 이름을 쓰세요. 저장하면 위에 이름 버블이 생기고 이 칸은 접혀요.':'처음이면 가정 이름을 쓰고 아래에 아이 이름과 인증을 입력하세요. 저장하면 이름 버블이 생겨요.'}</p>`;
   h+='</div>';
   const keys=ui.famId?famWeekKeys(ui.famId):[];
@@ -405,6 +425,7 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>re
 
 async function saveWeek(origKey,btn){
   const w=modelOf(origKey);
+  if(isLocked(w.weekStart)){toast('주간이 끝나고 한 달이 지나서 수정할 수 없어요');return}
   const kids=w.kids.map(k=>({name:k.name.trim(),note:k.note.trim(),items:k.items.map(it=>({goal:it.goal.trim(),days:it.days.map(v=>v?1:0)}))})).filter(k=>k.name);
   let famId=w.famId,key=origKey,newFam=false;
   if(origKey==='__new'){
@@ -443,13 +464,13 @@ async function saveWeek(origKey,btn){
 }
 
 /* ============ 인증보기 ============ */
-function tbl(k){
-  return `<div class="tbw"><table class="tb"><thead><tr><th></th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${ITEMS.map((it,ii)=>{
+function tbl(k,ws){
+  return `<div class="tbw"><table class="tb"><thead><tr><th></th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${ITEMS.slice(0,itemCount(ws)).map((_,ii)=>{const it=itemOf(ii,ws);
     const x=k.items[ii];
-    return `${x.goal?`<tr class="g"><td colspan="8">${esc(x.goal)}</td></tr>`:''}<tr><th scope="row">${it.short}</th>${x.days.map(v=>`<td class="${v?'on':''}">${v?'✓':''}</td>`).join('')}</tr>`;
+    return `<tr><th scope="row"><div>${it.short}</div>${x.goal?`<div class="ic">${esc(x.goal)}</div>`:''}</th>${x.days.map(v=>`<td class="${v?'on':''}">${v?'✓':''}</td>`).join('')}</tr>`;
   }).join('')}</tbody></table></div>${k.note?`<p class="note">${esc(k.note)}</p>`:''}`;
 }
-const kidCard = k=>`<div class="kc"><div class="kc-h"><b>${esc(k.name)}</b><span class="star">★ ${kidTalents(k)}달란트</span></div>${tbl(k)}</div>`;
+const kidCard = (k,ws)=>`<div class="kc"><div class="kc-h"><b>${esc(k.name)}</b><span class="star">★ ${kidTalents(k)}달란트</span></div>${tbl(k,ws)}</div>`;
 function viewWeeks(){
   const all=allWeeks();
   const list=all.sort((a,b)=>b.weekStart.localeCompare(a.weekStart)||famName(a.famId).localeCompare(famName(b.famId),'ko'));
@@ -458,7 +479,7 @@ function viewWeeks(){
   return list.map(w=>{
     const open=ui.openView.has(w.id);
     return `<article class="wk view ${open?'open':''}" data-ws="${esc(w.id)}"><button class="wk-h" data-act="vtoggle" aria-expanded="${open}"><span class="wk-t"><b>${esc(famName(w.famId))} · ${weekLabel(w.weekStart)}</b><small>아이 ${w.kids.length}명</small></span><span class="chev"></span></button>
-      <div class="wk-b" ${open?'':'hidden'}>${w.kids.map(kidCard).join('')}</div></article>`;
+      <div class="wk-b" ${open?'':'hidden'}>${w.kids.map(k=>kidCard(k,w.weekStart)).join('')}</div></article>`;
   }).join('');
 }
 function kidIndex(){
@@ -477,7 +498,7 @@ function viewKids(){
   allWeeks().filter(w=>w.famId===sel.famId).sort((a,b)=>b.weekStart.localeCompare(a.weekStart)).forEach(w=>{const k=w.kids.find(k=>k.name===sel.name);if(k)rows.push({ws:w.weekStart,k})});
   const total=rows.reduce((a,r)=>a+kidTalents(r.k),0);
   h+=`<div class="kid-sum"><div><b>${esc(sel.name)}</b><small>${esc(famName(sel.famId))} · 인증 ${rows.length}주</small></div><span class="star">누적 ★ ${total}달란트</span></div>`;
-  h+=rows.map(r=>`<div class="kc"><div class="kc-h"><b>${weekLabel(r.ws)}</b><span class="star">★ ${kidTalents(r.k)}</span></div>${tbl(r.k)}</div>`).join('');
+  h+=rows.map(r=>`<div class="kc"><div class="kc-h"><b>${weekLabel(r.ws)}</b><span class="star">★ ${kidTalents(r.k)}</span></div>${tbl(r.k,r.ws)}</div>`).join('');
   return h;
 }
 function renderView(){
@@ -498,16 +519,25 @@ function totalsIn(from,to){
 }
 function renderSumRes(){
   const {from,to}=ui.range,box=$('#sumRes');if(!box)return;
+  const fb=$('#famRes');if(fb)fb.innerHTML='';
   if(!from||!to||from>to){box.innerHTML='<div class="empty">시작 날짜가 종료 날짜보다 늦어요.</div>';return}
   const t=totalsIn(from,to);
   const fids=Object.keys(t).sort((a,b)=>famName(a).localeCompare(famName(b),'ko'));
   if(!fids.length){box.innerHTML='<div class="empty">올라온 인증이 아직 없어요.</div>';return}
-  let grand=0,kc=0;fids.forEach(f=>Object.keys(t[f]).forEach(n=>{grand+=t[f][n];kc++}));
-  box.innerHTML=`<div class="grand"><div><small>${dots(from)} ~ ${dots(to)}</small><div>전체 달란트 · 가정 ${fids.length} · 아이 ${kc}명</div></div><div class="n">${grand}</div></div>`+
-    fids.map(f=>{
-      const names=Object.keys(t[f]).sort((a,b)=>a.localeCompare(b,'ko'));
-      return `<div class="panel" style="margin:12px 0"><div class="fam-h"><h3>${esc(famName(f))}</h3></div><div class="tiles">${names.map(n=>`<div class="tile"><div class="nm">${esc(n)}</div><div class="n">${t[f][n]}</div><small>달란트</small></div>`).join('')}</div></div>`;
-    }).join('');
+  const kids=[];fids.forEach(f=>Object.keys(t[f]).forEach(n=>kids.push({key:f+'|'+n,famId:f,name:n,n:t[f][n]})));
+  kids.sort((a,b)=>a.name.localeCompare(b.name,'ko')||famName(a.famId).localeCompare(famName(b.famId),'ko'));
+  const list=ui.sumKid?kids.filter(k=>k.key===ui.sumKid):kids;
+  if(!list.length){box.innerHTML='<div class="empty">이 기간에는 올라온 인증이 없어요.</div>';return}
+  box.innerHTML=`<p class="hint" style="text-align:left;padding:2px 2px 0">${dots(from)} ~ ${dots(to)} 달란트</p><div class="panel" style="margin:6px 0 12px"><div class="tiles" style="margin-top:0">${list.map(k=>`<div class="tile"><div class="nm">${esc(k.name)}</div><div class="fm">${esc(famName(k.famId))}</div><div class="n">${k.n}</div><small>달란트</small></div>`).join('')}</div></div>`;
+  if(fb){
+    if(ui.sumFam&&!t[ui.sumFam])ui.sumFam='';
+    let h=`<div class="panel"><span class="lbl">가정별 보기</span><div class="chips" style="margin-bottom:0">${fids.map(f=>`<button class="chip ${ui.sumFam===f?'on':''}" data-act="pickSumFam" data-id="${esc(f)}">${esc(famName(f))}</button>`).join('')}</div>`;
+    if(ui.sumFam){
+      const ks=Object.keys(t[ui.sumFam]).sort((x,y)=>x.localeCompare(y,'ko'));
+      h+=`<div class="tiles">${ks.map(n=>`<div class="tile"><div class="nm">${esc(n)}</div><div class="n">${t[ui.sumFam][n]}</div><small>달란트</small></div>`).join('')}</div>`;
+    }else h+='<p class="hint" style="text-align:left;padding:10px 0 0">가정 이름을 누르면 그 가정의 아이들이 나와요.</p>';
+    fb.innerHTML=h+'</div>';
+  }
 }
 function pdfKidOptions(famSel){
   const kids=kidIndex().filter(x=>!famSel||x.famId===famSel);
@@ -517,10 +547,14 @@ function renderSum(){
   const el=$('#v-sum');
   if(!S.ready){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
   if(!ui.rangeTouched){const e=allWeeks().map(w=>w.weekStart).sort()[0];ui.range={from:e||addDays(todayIso(),-90),to:todayIso()}}
-  el.innerHTML=`<div class="panel"><div class="sec-head" style="margin-top:0"><h2>달란트 누적 합계</h2></div>
+  const sk=kidIndex();if(ui.sumKid&&!sk.some(x=>x.key===ui.sumKid))ui.sumKid='';
+  const sdup=n=>sk.filter(x=>x.name===n).length>1;
+  const chipRow=`<div class="panel"><span class="lbl">아이 이름</span><div class="chips" style="margin-bottom:0"><button class="chip ${ui.sumKid?'':'on'}" data-act="pickSumKid" data-key="">전체</button>${sk.map(x=>`<button class="chip ${ui.sumKid===x.key?'on':''}" data-act="pickSumKid" data-key="${esc(x.key)}">${esc(x.name)}${sdup(x.name)?`<small>${esc(famName(x.famId))}</small>`:''}</button>`).join('')}</div></div>`;
+  el.innerHTML=chipRow+`<div class="panel"><div class="sec-head" style="margin-top:0"><h2>달란트 누적 합계</h2></div>
     <div class="two"><div><label class="lbl" for="rFrom">시작 날짜</label><input id="rFrom" type="date" class="fld" value="${ui.range.from}"></div><div><label class="lbl" for="rTo">종료 날짜</label><input id="rTo" type="date" class="fld" value="${ui.range.to}"></div></div>
     <button class="btn primary" style="width:100%;margin-top:12px" data-act="sumGo">조회</button></div>
     <div id="sumRes"></div>
+    <div id="famRes"></div>
     <div class="panel"><div class="sec-head" style="margin-top:0"><h2>인증 내용 PDF</h2></div>
     <div class="two"><div><label class="lbl" for="pdfFam">가정</label><select id="pdfFam" class="fld"><option value="">전체 가정</option>${famList().map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></div>
     <div><label class="lbl" for="pdfKid">아이</label><select id="pdfKid" class="fld">${pdfKidOptions('')}</select></div></div>
@@ -545,7 +579,7 @@ function buildPrint(){
     fids.map(f=>`<section><h2>${esc(famName(f))}</h2>${Object.keys(byFam[f]).sort((a,b)=>a.localeCompare(b,'ko')).map(n=>{
       const rows=byFam[f][n].sort((a,b)=>a.ws.localeCompare(b.ws));
       const tot=rows.reduce((a,r)=>a+kidTalentsIn(r.k,r.ws,from,to),0);
-      return `<h3>${esc(n)}<span>기간 달란트 합계 ★ ${tot}</span></h3>${rows.map(r=>`<div class="pw"><div class="pwh">${weekLabel(r.ws)} · 주간 ★ ${kidTalents(r.k)}</div>${tbl(r.k)}</div>`).join('')}`;
+      return `<h3>${esc(n)}<span>기간 달란트 합계 ★ ${tot}</span></h3>${rows.map(r=>`<div class="pw"><div class="pwh">${weekLabel(r.ws)} · 주간 ★ ${kidTalents(r.k)}</div>${tbl(r.k,r.ws)}</div>`).join('')}`;
     }).join('')}</section>`).join('');
   return true;
 }
@@ -561,7 +595,9 @@ function setTab(t){
 }
 let pending=false;
 const isEditing=()=>{const a=document.activeElement;return !!(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('main'))};
+const padKid=k=>{while(k.items.length<ITEMS.length)k.items.push({goal:'',days:[0,0,0,0,0,0,0]});return k};
 function onData(st){
+  Object.values(st.weeks||{}).forEach(w=>(w.kids||[]).forEach(padKid));
   S=st;S.ready=true;
   if(isEditing()){pending=true;return}
   renderAll();
@@ -625,12 +661,12 @@ document.addEventListener('click',e=>{
     case 'cancelAddWeek':ui.addingWeek=false;renderWrite();break;
     case 'confirmAddWeek':{
       const ws=$('#newWeekSel').value,k=wid(ui.famId,ws),roster=(S.families[ui.famId].roster||[]);
-      drafts[k]={famId:ui.famId,weekStart:ws,kids:(roster.length?roster:['']).map(n=>blankKid(n))};
+      drafts[k]={famId:ui.famId,weekStart:ws,kids:(roster.length?roster:['']).map(n=>blankKid(n,ws))};
       ui.open.add(k);ui.addingWeek=false;renderWrite();
       const c=$(`.wk[data-key="${k}"]`);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});break;
     }
     case 'addKid':{
-      ensureDraft(key).kids.push(blankKid(''));renderWrite();
+      {const d=ensureDraft(key);d.kids.push(blankKid('',d.weekStart))};renderWrite();
       const n=$(`.wk[data-key="${key}"] .kid:last-of-type .name`);if(n)n.focus();break;
     }
     case 'delKid':{
@@ -639,7 +675,7 @@ document.addEventListener('click',e=>{
     }
     case 'reset':{
       if(!arm(b,'정말 초기화?'))return;
-      const d=ensureDraft(key);d.kids=d.kids.map(k=>blankKid(k.name));renderWrite();toast('체크와 글을 모두 비웠어요. 저장하기 전에는 바뀌지 않아요');break;
+      const d=ensureDraft(key);d.kids=d.kids.map(k=>blankKid(k.name,d.weekStart));renderWrite();toast('체크와 글을 모두 비웠어요. 저장하기 전에는 바뀌지 않아요');break;
     }
     case 'delWeek':{
       if(!arm(b,'정말 삭제?'))return;
@@ -648,6 +684,8 @@ document.addEventListener('click',e=>{
     case 'save':saveWeek(key,b);break;
     case 'mode':ui.viewMode=b.dataset.mode;renderView();break;
     case 'pickKid':ui.viewKid=b.dataset.key;renderView();break;
+    case 'pickSumFam':ui.sumFam=ui.sumFam===b.dataset.id?'':b.dataset.id;renderSum();break;
+    case 'pickSumKid':ui.sumKid=b.dataset.key;renderSum();break;
     case 'sumGo':ui.rangeTouched=true;ui.range={from:$('#rFrom').value,to:$('#rTo').value};renderSumRes();break;
     case 'pdf':{
       ui.rangeTouched=true;ui.range={from:$('#rFrom').value,to:$('#rTo').value};
