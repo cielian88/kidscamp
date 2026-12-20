@@ -528,13 +528,13 @@ function renderSumRes(){
   kids.sort((a,b)=>a.name.localeCompare(b.name,'ko')||famName(a.famId).localeCompare(famName(b.famId),'ko'));
   const list=ui.sumKid?kids.filter(k=>k.key===ui.sumKid):kids;
   if(!list.length){box.innerHTML='<div class="empty">이 기간에는 올라온 인증이 없어요.</div>';return}
-  box.innerHTML=`<p class="hint" style="text-align:left;padding:2px 2px 0">${dots(from)} ~ ${dots(to)} 달란트</p><div class="panel" style="margin:6px 0 12px"><div class="tiles" style="margin-top:0">${list.map(k=>`<div class="tile"><div class="nm">${esc(k.name)}</div><div class="fm">${esc(famName(k.famId))}</div><div class="n">${k.n}</div><small>달란트</small></div>`).join('')}</div></div>`;
+  box.innerHTML=`<p class="hint" style="text-align:left;padding:2px 2px 0">${dots(from)} ~ ${dots(to)} 달란트</p><div class="panel" style="margin:6px 0 12px"><div class="tiles" style="margin-top:0">${list.map(k=>`<div class="tile"><div class="nm">${esc(k.name)}</div><div class="fm">${esc(famName(k.famId))}</div><div class="n">${k.n}</div></div>`).join('')}</div></div>`;
   if(fb){
     if(ui.sumFam&&!t[ui.sumFam])ui.sumFam='';
     let h=`<div class="panel"><span class="lbl">가정별 보기</span><div class="chips" style="margin-bottom:0">${fids.map(f=>`<button class="chip ${ui.sumFam===f?'on':''}" data-act="pickSumFam" data-id="${esc(f)}">${esc(famName(f))}</button>`).join('')}</div>`;
     if(ui.sumFam){
       const ks=Object.keys(t[ui.sumFam]).sort((x,y)=>x.localeCompare(y,'ko'));
-      h+=`<div class="tiles">${ks.map(n=>`<div class="tile"><div class="nm">${esc(n)}</div><div class="n">${t[ui.sumFam][n]}</div><small>달란트</small></div>`).join('')}</div>`;
+      h+=`<div class="tiles">${ks.map(n=>`<div class="tile"><div class="nm">${esc(n)}</div><div class="n">${t[ui.sumFam][n]}</div></div>`).join('')}</div>`;
     }else h+='<p class="hint" style="text-align:left;padding:10px 0 0">가정 이름을 누르면 그 가정의 아이들이 나와요.</p>';
     fb.innerHTML=h+'</div>';
   }
