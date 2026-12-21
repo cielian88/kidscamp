@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>신촌연합교회 Kids Camp</title>
+<title>SUC Kids Camp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -33,6 +33,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);pa
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brand)}
 
 .demo{margin:12px 0 0;background:var(--gold-soft);border:1px solid #d5ec7a;color:var(--gold-ink);border-radius:12px;padding:10px 12px;font-size:13px}
+.chip[data-act=pickFam]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.sortbar{display:flex;gap:6px;margin-top:10px}.sortb{border:0;background:none;color:var(--muted,#6b7560);font:600 12px var(--body);padding:4px 8px;border-radius:8px;cursor:pointer}.sortb.on{background:#eef7c8;color:#2b3a05}
+.delbox{background:#fff3f0;border:1px solid #f1b8ad;border-radius:12px;padding:12px;margin-top:12px;font-size:14px;line-height:1.5}
+.delbox .row{display:flex;gap:8px;margin-top:10px}.delbox .row .btn{flex:1}
 .demo button{margin-left:6px;border:1px solid #bcd35a;background:#fff;border-radius:8px;padding:4px 10px;font:700 12px var(--body);color:var(--gold-ink)}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:14px 0}
@@ -73,16 +77,17 @@ textarea.fld{resize:vertical;line-height:1.5}
 .item{margin-top:14px}
 .item-h{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
 .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--brand-d);font:700 12px var(--body)}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
-.day{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 7px;background:#fff;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:8px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.day{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 7px;background:#fff;border:0;border-left:1px solid rgba(60,72,30,.15);border-radius:0;cursor:pointer;user-select:none;-webkit-user-select:none}
 .day input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .dn{font-size:12px;color:var(--muted);font-weight:700}
 .mk{width:22px;height:22px;border-radius:50%;border:2px solid #c9cdbd;display:grid;place-items:center}
 .day input:checked ~ .mk{background:var(--brand);border-color:var(--brand)}
 .day input:checked ~ .mk::after{content:"✓";color:var(--brand-d);font-size:13px;font-weight:700;line-height:1}
-.day:has(input:checked){background:var(--brand-soft);border-color:#b6dc2a}
+.day:first-child{border-left:0}
+.day:has(input:checked){background:var(--brand-soft)}
 .day:has(input:checked) .dn{color:var(--brand-d)}
-.day:has(input:focus-visible){outline:3px solid #6f9410;outline-offset:2px}
+.day:has(input:focus-visible){outline:3px solid #6f9410;outline-offset:-3px}
 .kid .lbl{margin-top:14px}
 
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eceee4;padding:4px;border-radius:12px;margin:14px 0}
@@ -120,12 +125,19 @@ textarea.fld{resize:vertical;line-height:1.5}
 .grand small{color:#4a5a10;font-size:12.5px}
 .grand .n{font:700 42px/1 var(--display);color:var(--brand-d)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.chips.one{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}.chips.one::-webkit-scrollbar{display:none}.chips.one .chip{flex:0 0 auto;white-space:nowrap}
+button.tile{font:inherit;color:inherit;width:100%;cursor:pointer}.tile.on{background:#eef7c8;border-color:var(--brand)}
+.kd{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;font-size:12px}.kd th,.kd td{border:1px solid rgba(60,72,30,.15);padding:6px 2px;text-align:center;font-weight:600}.kd thead th{background:#f6f9e6;font-size:11px}.kd td:first-child,.kd th:first-child{text-align:left;padding-left:6px;width:27%;word-break:keep-all}.kd thead th{word-break:keep-all}.kd td.t{color:var(--brand-d);font-weight:800}
 .tile{border:1.5px solid #d6e8a0;border-radius:12px;padding:10px 4px;text-align:center;background:#fff;min-width:0}
 .tile .nm{font-size:14px;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 .tile .n{font:700 30px/1.15 var(--display);color:var(--brand-d)}
 .tile small{color:var(--muted);font-size:12px}
 .tile .fm{color:var(--muted);font-size:11px;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input[type=date].fld{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;box-sizing:border-box;min-height:46px;text-align:left}
+input[type=date].fld::-webkit-date-and-time-value{text-align:left}
+.wkt{font:800 17px var(--display);color:var(--brand-d);margin:20px 2px 8px}.wkt:first-of-type{margin-top:14px}
+.fade{position:relative}.fade::after{content:'';position:absolute;right:0;top:0;bottom:2px;width:36px;background:linear-gradient(to right,rgba(255,255,255,0),#fff 85%);pointer-events:none;transition:opacity .15s}.fade.end::after{opacity:0}
 .two>div{min-width:0}
 
 #gate{position:fixed;inset:0;z-index:50;background:rgba(28,35,16,.78);display:grid;place-items:center;padding:20px}
@@ -137,6 +149,15 @@ textarea.fld{resize:vertical;line-height:1.5}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 #printArea{display:none}
+#printArea.pm{display:block;position:absolute;left:-10000px;top:0;width:700px;background:#fff;color:#000;font-size:11pt;padding:0 4px}
+#printArea.pm h1{font:700 18pt var(--body);margin:0 0 2pt}
+#printArea.pm .meta{margin:0 0 12pt;color:#444;font-size:10pt}
+#printArea.pm h2{font:700 14pt var(--body);margin:16pt 0 4pt;border-bottom:2pt solid #b5d92a;padding-bottom:2pt}
+#printArea.pm h3{font:700 12pt var(--body);margin:10pt 0 4pt}
+#printArea.pm h3 span{font-weight:400;color:#7a5200;margin-left:6pt}
+#printArea.pm .pw{margin:0 0 8pt}
+#printArea.pm .pwh{font-weight:700;font-size:10.5pt}
+#printArea.pm .note{background:#fff;border:1pt solid #bbb}
 @media print{
   @page{margin:14mm}
   body{background:#fff;padding:0}
@@ -157,8 +178,8 @@ textarea.fld{resize:vertical;line-height:1.5}
 
 <header class="top">
   <div class="wrap">
-    <h1>신촌연합교회 Kids Camp</h1>
-    <p>매주 영어 공부 인증 · 인증할 때마다 달란트 1개</p>
+    <h1>SUC Kids Camp</h1>
+    <p>교회됨의 기름부음 · 인증할 때마다 달란트 1개</p>
     <nav class="tabs" role="tablist" aria-label="메뉴">
       <button class="tab" id="t-write" role="tab" aria-selected="true" data-act="tab" data-tab="write">인증하기</button>
       <button class="tab" id="t-view" role="tab" aria-selected="false" data-act="tab" data-tab="view">인증보기</button>
@@ -168,7 +189,7 @@ textarea.fld{resize:vertical;line-height:1.5}
 </header>
 
 <main class="wrap">
-  <div class="demo" id="demo" hidden>미리보기 모드예요. 이 기기에만 저장되고 예시 데이터가 들어 있어요. <button data-act="clearDemo">예시 지우기</button></div>
+  <div class="demo" id="demo" hidden>미리보기 모드예요. 이 기기에만 저장되고 예시 데이터가 들어 있어요. <button data-act="clearDemo">예시 지우기</button><button data-act="seedDemo">예시 다시 넣기</button></div>
   <section id="v-write"></section>
   <section id="v-view" hidden></section>
   <section id="v-sum" hidden></section>
@@ -241,8 +262,10 @@ let S = {families:{},weeks:{},ready:false};
 let store = null;
 const drafts = {};  /* 저장 전 작성 내용: 키 → {famId, weekStart, kids} */
 const ui = {sumKid:'',sumFam:'',tab:'write',famId:'',famName:'',addFam:false,famTouched:false,addingWeek:false,open:new Set(['__new']),
-  viewMode:'week',viewKid:null,openView:new Set(),viewInit:false,range:{from:'',to:''},rangeTouched:false};
+  viewMode:'week',viewKid:null,viewFam:{},openView:new Set(),viewInit:false,range:{from:'',to:''},rangeTouched:false};
 
+const getMine=()=>{try{const m=JSON.parse(ls.get('kc-mine')||'[]');return Array.isArray(m)?m:[]}catch(e){return []}};
+const addMine=id=>{const m=getMine();if(!m.includes(id)){m.push(id);ls.set('kc-mine',JSON.stringify(m))}};
 const famName = id=>(S.families[id]&&S.families[id].name)||'(이름 없음)';
 const famList = ()=>Object.keys(S.families).map(id=>Object.assign({id},S.families[id])).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
 const allWeeks = ()=>Object.keys(S.weeks).map(id=>Object.assign({id},S.weeks[id]));
@@ -294,7 +317,9 @@ function makeLocalStore(){
     async saveWeek(id,d){data.weeks[id]=clone(d);persist();emit()},
     async deleteWeek(id){delete data.weeks[id];persist();emit()},
     async saveFamily(id,d){data.families[id]=clone(d);persist();emit()},
-    async clearAll(){data={families:{},weeks:{}};persist();emit()}
+    async clearAll(){data={families:{},weeks:{}};persist();emit()},
+    async seed(){data=seedData();persist();emit()},
+    async deleteFamily(id,keys){keys.forEach(k=>delete data.weeks[k]);delete data.families[id];persist();emit()}
   };
 }
 const loadScript = src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s)});
@@ -316,7 +341,8 @@ async function makeFirebaseStore(code){
     },
     saveWeek:(id,d)=>weeks.doc(id).set(d),
     deleteWeek:id=>weeks.doc(id).delete(),
-    saveFamily:(id,d)=>fams.doc(id).set(d)
+    saveFamily:(id,d)=>fams.doc(id).set(d),
+    async deleteFamily(id,keys){const b=firebase.firestore().batch();keys.forEach(k=>b.delete(weeks.doc(k)));b.delete(fams.doc(id));await b.commit()}
   };
 }
 function askCode(msg){
@@ -390,10 +416,14 @@ function renderWrite(){
   if(!S.ready){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
   if(!ui.famTouched&&!ui.famName)ui.famName=ls.get('kc-fam')||'';
   ui.famId=resolveFam();
-  const fams=famList(),adding=ui.addFam||!ui.famId;
+  const mine=getMine();
+  if(!mine.length&&ls.get('kc-fam')){const f=famList().find(f=>normName(f.name)===normName(ls.get('kc-fam')));if(f){addMine(f.id);mine.push(f.id)}}
+  const fams=famList().filter(f=>mine.includes(f.id)),adding=ui.addFam||!ui.famId;
   let h=`<div class="panel"><span class="lbl">가정 이름</span>`;
-  if(fams.length)h+=`<div class="chips" style="margin-bottom:${adding?'12px':'0'}">${fams.map(f=>`<button class="chip ${ui.famId===f.id&&!ui.addFam?'on':''}" data-act="pickFam" data-id="${f.id}">${esc(f.name)}</button>`).join('')}${(ui.famId||ui.addFam)?`<button class="chip ${adding?'on':''}" data-act="addFam">＋ 가정 추가</button>`:''}</div>`;
-  if(adding)h+=`<input id="famName" class="fld" list="famDl" value="${esc(ui.famName)}" placeholder="새 가정 이름 (예: 김하준네)" maxlength="20" autocomplete="off" aria-label="가정 이름"><datalist id="famDl">${fams.map(f=>`<option value="${esc(f.name)}"></option>`).join('')}</datalist><p class="hint" style="text-align:left;padding:8px 0 0">${fams.length?'새 가정 이름을 쓰세요. 저장하면 위에 이름 버블이 생기고 이 칸은 접혀요.':'처음이면 가정 이름을 쓰고 아래에 아이 이름과 인증을 입력하세요. 저장하면 이름 버블이 생겨요.'}</p>`;
+  if(fams.length)h+=`<div class="chips" style="margin-bottom:${adding||ui.delFam?'12px':'0'}">${fams.map(f=>`<button class="chip ${ui.famId===f.id&&!ui.addFam?'on':''}" data-act="pickFam" data-id="${f.id}">${esc(f.name)}</button>`).join('')}<button class="chip ${ui.addFam?'on':''}" data-act="addFam" aria-label="가정 추가">＋</button></div>`;
+  if(ui.delFam&&S.families[ui.delFam])h+=`<div class="delbox"><b>${esc(S.families[ui.delFam].name)}</b> 가정과 그 인증 기록을 모두 삭제할까요? 되돌릴 수 없어요.<div class="row"><button class="btn" data-act="delFamNo">취소</button><button class="btn danger-o" data-act="delFamYes">삭제</button></div></div>`;
+  if(adding)h+=`<input id="famName" class="fld" value="${esc(ui.famName)}" placeholder="가정 이름 (예: 김하준네)" maxlength="20" autocomplete="off" aria-label="가정 이름"><p class="hint" style="text-align:left;padding:8px 0 0">${fams.length?'새 가정 이름을 쓰세요. 저장하면 이름 버블이 생기고 이 칸은 접혀요.':'처음이면 가정 이름을 쓰고 아래에 아이 이름과 인증을 입력하세요. 저장하면 이름 버블이 생겨요.'}</p>`;
+  else if(fams.length)h+=`<p class="hint" style="text-align:left;padding:0;margin:6px 0 -4px;font-size:12px;line-height:1.3">가정 이름을 꾹 누르면 삭제할 수 있어요.</p>`;
   h+='</div>';
   const keys=ui.famId?famWeekKeys(ui.famId):[];
   if(!ui.famId&&!adding){
@@ -451,7 +481,7 @@ async function saveWeek(origKey,btn){
       S.families[famId]=fam;
       try{await withTimeout(store.saveFamily(famId,fam),8000)}catch(e){}
     }
-    if(origKey==='__new'){ls.set('kc-fam',famBase.name);ui.addFam=false}
+    addMine(famId);if(origKey==='__new'){ls.set('kc-fam',famBase.name);ui.addFam=false}
   }catch(err){
     if(prev)S.weeks[key]=prev;else delete S.weeks[key];
     if(newFam)delete S.families[famId];
@@ -472,15 +502,16 @@ function tbl(k,ws){
 }
 const kidCard = (k,ws)=>`<div class="kc"><div class="kc-h"><b>${esc(k.name)}</b><span class="star">★ ${kidTalents(k)}달란트</span></div>${tbl(k,ws)}</div>`;
 function viewWeeks(){
-  const all=allWeeks();
-  const list=all.sort((a,b)=>b.weekStart.localeCompare(a.weekStart)||famName(a.famId).localeCompare(famName(b.famId),'ko'));
+  const list=allWeeks().sort((a,b)=>b.weekStart.localeCompare(a.weekStart)||famName(a.famId).localeCompare(famName(b.famId),'ko'));
   if(!list.length)return '<div class="empty">아직 올라온 인증이 없어요.<br>인증하기에서 이번 주를 올려 보세요.</div>';
-  if(!ui.viewInit){ui.openView.add(list[0].id);ui.viewInit=true}
-  return list.map(w=>{
+  let h='',last='';
+  list.forEach(w=>{
+    if(w.weekStart!==last){last=w.weekStart;h+=`<h3 class="wkt">${weekLabel(w.weekStart)}</h3>`}
     const open=ui.openView.has(w.id);
-    return `<article class="wk view ${open?'open':''}" data-ws="${esc(w.id)}"><button class="wk-h" data-act="vtoggle" aria-expanded="${open}"><span class="wk-t"><b>${esc(famName(w.famId))} · ${weekLabel(w.weekStart)}</b><small>아이 ${w.kids.length}명</small></span><span class="chev"></span></button>
+    h+=`<article class="wk view ${open?'open':''}" data-ws="${esc(w.id)}"><button class="wk-h" data-act="vtoggle" aria-expanded="${open}"><span class="wk-t"><b>${esc(famName(w.famId))}</b><small>아이 ${w.kids.length}명</small></span><span class="chev"></span></button>
       <div class="wk-b" ${open?'':'hidden'}>${w.kids.map(k=>kidCard(k,w.weekStart)).join('')}</div></article>`;
-  }).join('');
+  });
+  return h;
 }
 function kidIndex(){
   const m=new Map();
@@ -517,27 +548,30 @@ function totalsIn(from,to){
   }));
   return res;
 }
+function kidDetail(famId,name,from,to){
+  const rows=allWeeks().filter(w=>w.famId===famId&&addDays(w.weekStart,6)>=from&&w.weekStart<=to).sort((a,b)=>b.weekStart.localeCompare(a.weekStart)).map(w=>{
+    const k=(w.kids||[]).find(k=>k.name===name);if(!k)return null;
+    const n=itemCount(w.weekStart);
+    const per=ITEMS.map((_,ii)=>{if(ii>=n)return null;let c=0;((k.items[ii]||{}).days||[]).forEach((v,i)=>{if(v){const d=addDays(w.weekStart,i);if(d>=from&&d<=to)c++}});return c});
+    return {ws:w.weekStart,per,tot:per.reduce((a,x)=>a+(x||0),0)};
+  }).filter(Boolean);
+  if(!rows.length)return '';
+  const used=ITEMS.map((_,ii)=>rows.some(r=>r.per[ii]!==null));
+  return `<div class="panel" style="margin:0 0 12px"><b>${esc(name)}</b> <span class="hint" style="padding:0">주별 요약 · 항목별 횟수</span><table class="kd"><thead><tr><th>주간</th>${ITEMS.map((it,ii)=>used[ii]?`<th>${['교재·놀이','영상·노래','영어책','시편'][ii]}</th>`:'').join('')}<th>합계</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${weekLabel(r.ws).replace(/^\d{4}\./,'')}</td>${r.per.map((c,ii)=>used[ii]?`<td>${c===null?'-':c}</td>`:'').join('')}<td class="t">${r.tot}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function updFade(){document.querySelectorAll('.fade').forEach(w=>{const c=w.firstElementChild;w.classList.toggle('end',c.scrollLeft+c.clientWidth>=c.scrollWidth-4)})}
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('one'))updFade()},true);
+window.addEventListener('resize',updFade);
 function renderSumRes(){
   const {from,to}=ui.range,box=$('#sumRes');if(!box)return;
-  const fb=$('#famRes');if(fb)fb.innerHTML='';
   if(!from||!to||from>to){box.innerHTML='<div class="empty">시작 날짜가 종료 날짜보다 늦어요.</div>';return}
   const t=totalsIn(from,to);
-  const fids=Object.keys(t).sort((a,b)=>famName(a).localeCompare(famName(b),'ko'));
-  if(!fids.length){box.innerHTML='<div class="empty">올라온 인증이 아직 없어요.</div>';return}
-  const kids=[];fids.forEach(f=>Object.keys(t[f]).forEach(n=>kids.push({key:f+'|'+n,famId:f,name:n,n:t[f][n]})));
-  kids.sort((a,b)=>a.name.localeCompare(b.name,'ko')||famName(a.famId).localeCompare(famName(b.famId),'ko'));
-  const list=ui.sumKid?kids.filter(k=>k.key===ui.sumKid):kids;
+  let list=[];Object.keys(t).forEach(f=>{if(ui.sumFam&&f!==ui.sumFam)return;Object.keys(t[f]).forEach(n=>list.push({famId:f,name:n,n:t[f][n]}))});
   if(!list.length){box.innerHTML='<div class="empty">이 기간에는 올라온 인증이 없어요.</div>';return}
-  box.innerHTML=`<p class="hint" style="text-align:left;padding:2px 2px 0">${dots(from)} ~ ${dots(to)} 달란트</p><div class="panel" style="margin:6px 0 12px"><div class="tiles" style="margin-top:0">${list.map(k=>`<div class="tile"><div class="nm">${esc(k.name)}</div><div class="fm">${esc(famName(k.famId))}</div><div class="n">${k.n}</div></div>`).join('')}</div></div>`;
-  if(fb){
-    if(ui.sumFam&&!t[ui.sumFam])ui.sumFam='';
-    let h=`<div class="panel"><span class="lbl">가정별 보기</span><div class="chips" style="margin-bottom:0">${fids.map(f=>`<button class="chip ${ui.sumFam===f?'on':''}" data-act="pickSumFam" data-id="${esc(f)}">${esc(famName(f))}</button>`).join('')}</div>`;
-    if(ui.sumFam){
-      const ks=Object.keys(t[ui.sumFam]).sort((x,y)=>x.localeCompare(y,'ko'));
-      h+=`<div class="tiles">${ks.map(n=>`<div class="tile"><div class="nm">${esc(n)}</div><div class="n">${t[ui.sumFam][n]}</div></div>`).join('')}</div>`;
-    }else h+='<p class="hint" style="text-align:left;padding:10px 0 0">가정 이름을 누르면 그 가정의 아이들이 나와요.</p>';
-    fb.innerHTML=h+'</div>';
-  }
+  const sd=ui.sortDir||'name',dir=sd==='asc'?1:-1;
+  if(sd==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'ko')||famName(a.famId).localeCompare(famName(b.famId),'ko'));
+  else list.sort((a,b)=>(a.n-b.n)*dir||a.name.localeCompare(b.name,'ko'));
+  box.innerHTML=`<p class="hint" style="text-align:left;padding:2px 2px 0">${dots(from)} ~ ${dots(to)}</p><div class="panel" style="margin:6px 0 12px"><div class="tiles" style="margin-top:0">${list.map(k=>`<button type="button" class="tile ${ui.sumKidKey===k.famId+'|'+k.name?'on':''}" data-act="kidDetail" data-key="${esc(k.famId+'|'+k.name)}"><div class="nm">${esc(k.name)}</div><div class="n">${k.n}</div></button>`).join('')}</div></div>`+(ui.sumKidKey&&list.some(k=>k.famId+'|'+k.name===ui.sumKidKey)?kidDetail(ui.sumKidKey.split('|')[0],ui.sumKidKey.slice(ui.sumKidKey.indexOf('|')+1),from,to):'');
 }
 function pdfKidOptions(famSel){
   const kids=kidIndex().filter(x=>!famSel||x.famId===famSel);
@@ -547,21 +581,21 @@ function renderSum(){
   const el=$('#v-sum');
   if(!S.ready){el.innerHTML='<div class="empty">불러오는 중…</div>';return}
   if(!ui.rangeTouched){const e=allWeeks().map(w=>w.weekStart).sort()[0];ui.range={from:e||addDays(todayIso(),-90),to:todayIso()}}
-  const sk=kidIndex();if(ui.sumKid&&!sk.some(x=>x.key===ui.sumKid))ui.sumKid='';
-  const sdup=n=>sk.filter(x=>x.name===n).length>1;
-  const chipRow=`<div class="panel"><span class="lbl">아이 이름</span><div class="chips" style="margin-bottom:0"><button class="chip ${ui.sumKid?'':'on'}" data-act="pickSumKid" data-key="">전체</button>${sk.map(x=>`<button class="chip ${ui.sumKid===x.key?'on':''}" data-act="pickSumKid" data-key="${esc(x.key)}">${esc(x.name)}${sdup(x.name)?`<small>${esc(famName(x.famId))}</small>`:''}</button>`).join('')}</div></div>`;
-  el.innerHTML=chipRow+`<div class="panel"><div class="sec-head" style="margin-top:0"><h2>달란트 누적 합계</h2></div>
+  const sumFams=[...new Set(allWeeks().map(w=>w.famId))].filter(f=>S.families[f]).sort((x,y)=>famName(x).localeCompare(famName(y),'ko'));
+  if(ui.sumFam&&!sumFams.includes(ui.sumFam))ui.sumFam='';
+  el.innerHTML=`<div class="panel"><div class="sec-head" style="margin-top:0"><h2>달란트 누적 합계</h2></div>
     <div class="two"><div><label class="lbl" for="rFrom">시작 날짜</label><input id="rFrom" type="date" class="fld" value="${ui.range.from}"></div><div><label class="lbl" for="rTo">종료 날짜</label><input id="rTo" type="date" class="fld" value="${ui.range.to}"></div></div>
     <button class="btn primary" style="width:100%;margin-top:12px" data-act="sumGo">조회</button></div>
+    <div class="panel"><div class="fade"><div class="chips one" style="margin-bottom:0"><button class="chip ${ui.sumFam?'':'on'}" data-act="pickSumFam" data-id="">전체</button>${sumFams.map(f=>`<button class="chip ${ui.sumFam===f?'on':''}" data-act="pickSumFam" data-id="${esc(f)}">${esc(famName(f))}</button>`).join('')}</div></div>
+    <div class="sortbar">${[['name','가나다순'],['desc','↓ 많은 순'],['asc','↑ 적은 순']].map(([d,l])=>`<button class="sortb ${(ui.sortDir||'name')===d?'on':''}" data-act="sortSum" data-dir="${d}">${l}</button>`).join('')}</div></div>
     <div id="sumRes"></div>
-    <div id="famRes"></div>
     <div class="panel"><div class="sec-head" style="margin-top:0"><h2>인증 내용 PDF</h2></div>
     <div class="two"><div><label class="lbl" for="pdfFam">가정</label><select id="pdfFam" class="fld"><option value="">전체 가정</option>${famList().map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></div>
     <div><label class="lbl" for="pdfKid">아이</label><select id="pdfKid" class="fld">${pdfKidOptions('')}</select></div></div>
     <p class="hint" style="text-align:left;padding:8px 0 0">위에서 고른 기간으로 만들어요.</p>
     <button class="btn primary" style="width:100%;margin-top:6px" data-act="pdf">PDF 저장</button>
-    <p class="hint" style="text-align:left;padding:8px 0 0">인쇄 창에서 “PDF로 저장”을 고르세요. 아이폰은 인쇄 화면에서 미리보기를 두 손가락으로 벌린 뒤 공유 → 파일에 저장을 누르면 돼요.</p></div>`;
-  renderSumRes();
+    <p class="hint" style="text-align:left;padding:8px 0 0">누르면 PDF 파일이 만들어져 저장돼요. 아이폰은 저장 안내가 뜨면 “다운로드”를 누르고, 열린 PDF에서 공유 → 파일에 저장을 누르세요.</p></div>`;
+  renderSumRes();updFade();
 }
 function buildPrint(){
   const {from,to}=ui.range,famSel=$('#pdfFam').value,kidSel=$('#pdfKid').value;
@@ -575,13 +609,49 @@ function buildPrint(){
   const fids=Object.keys(byFam).sort((a,b)=>famName(a).localeCompare(famName(b),'ko'));
   if(!fids.length)return false;
   const scope=(famSel?famName(famSel):'전체 가정')+(kn?` · ${kn}`:'');
-  $('#printArea').innerHTML=`<h1>신촌연합교회 Kids Camp</h1><p class="meta">영어 인증 기록 · ${esc(scope)} · ${dots(from)} ~ ${dots(to)} · 출력일 ${dots(todayIso())}</p>`+
+  $('#printArea').innerHTML=`<h1>SUC Kids Camp</h1><p class="meta">영어 인증 기록 · ${esc(scope)} · ${dots(from)} ~ ${dots(to)} · 출력일 ${dots(todayIso())}</p>`+
     fids.map(f=>`<section><h2>${esc(famName(f))}</h2>${Object.keys(byFam[f]).sort((a,b)=>a.localeCompare(b,'ko')).map(n=>{
       const rows=byFam[f][n].sort((a,b)=>a.ws.localeCompare(b.ws));
       const tot=rows.reduce((a,r)=>a+kidTalentsIn(r.k,r.ws,from,to),0);
       return `<h3>${esc(n)}<span>기간 달란트 합계 ★ ${tot}</span></h3>${rows.map(r=>`<div class="pw"><div class="pwh">${weekLabel(r.ws)} · 주간 ★ ${kidTalents(r.k)}</div>${tbl(r.k,r.ws)}</div>`).join('')}`;
     }).join('')}</section>`).join('');
   return true;
+}
+async function makePdf(){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const host=$('#printArea');host.classList.add('pm');
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const sc=2,cv=await html2canvas(host,{scale:sc,backgroundColor:'#fff',useCORS:true,windowWidth:760});
+    const hostTop=host.getBoundingClientRect().top;
+    const cuts=[...host.querySelectorAll('.pw,h2,h3')].map(e=>Math.round((e.getBoundingClientRect().top-hostTop)*sc)).filter(v=>v>0).sort((a,b)=>a-b);
+    const pdf=new window.jspdf.jsPDF({unit:'pt',format:'a4'});
+    const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),m=28;
+    const k=(pw-2*m)/cv.width,pageH=Math.floor((ph-2*m)/k);
+    let y=0,first=true;
+    while(y<cv.height){
+      let end=Math.min(y+pageH,cv.height);
+      if(end<cv.height){const c=cuts.filter(v=>v>y+pageH*0.4&&v<=end);if(c.length)end=c[c.length-1]}
+      const part=document.createElement('canvas');part.width=cv.width;part.height=end-y;
+      const cx=part.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,part.width,part.height);cx.drawImage(cv,0,y,cv.width,end-y,0,0,cv.width,end-y);
+      if(!first)pdf.addPage();first=false;
+      pdf.addImage(part.toDataURL('image/jpeg',0.92),'JPEG',m,m,cv.width*k,(end-y)*k);
+      y=end;
+    }
+    return pdf.output('blob');
+  }finally{host.classList.remove('pm')}
+}
+async function savePdfBlob(blob,name){
+  if(window.claude&&window.claude.use){
+    let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
+    if(!dl)return 'none';
+    try{await dl.save({filename:name,data:blob});return 'cap'}
+    catch(e){if(e&&e.code==='declined')return false;return 'err:'+((e&&e.code)||'unknown')}
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);return 'dl';
 }
 window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 
@@ -634,6 +704,16 @@ vw.addEventListener('change',e=>{
   }
 });
 
+let lpFired=false,lpT=0;
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-act=pickFam]');if(!b)return;
+  const x=e.clientX,y=e.clientY;clearTimeout(lpT);
+  lpT=setTimeout(()=>{lpFired=true;ui.delFam=b.dataset.id;ui.addFam=false;renderWrite();if(navigator.vibrate)try{navigator.vibrate(20)}catch(_){}},600);
+  b._p=[x,y];
+});
+['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lpT)));
+document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('[data-act=pickFam]');if(b&&b._p&&Math.hypot(e.clientX-b._p[0],e.clientY-b._p[1])>10)clearTimeout(lpT)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-act=pickFam]'))e.preventDefault()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,card=b.closest('.wk'),key=card&&card.dataset.key;
@@ -643,18 +723,32 @@ document.addEventListener('click',e=>{
       const open=!ui.open.has(key);open?ui.open.add(key):ui.open.delete(key);
       card.classList.toggle('open',open);card.querySelector('.wk-b').hidden=!open;b.setAttribute('aria-expanded',String(open));break;
     }
+    case 'pickViewFam':ui.viewFam[b.dataset.ws]=b.dataset.id;renderView();break;
     case 'vtoggle':{
       const s=card.dataset.ws,open=!ui.openView.has(s);open?ui.openView.add(s):ui.openView.delete(s);
       card.classList.toggle('open',open);card.querySelector('.wk-b').hidden=!open;b.setAttribute('aria-expanded',String(open));break;
     }
     case 'pickFam':{
+      if(lpFired){lpFired=false;return}
       const f=S.families[b.dataset.id];if(!f)return;
-      ui.famName=f.name;ui.famTouched=true;ui.addFam=false;ui.addingWeek=false;delete drafts.__new;
+      ui.delFam='';ui.famName=f.name;ui.famTouched=true;ui.addFam=false;ui.addingWeek=false;delete drafts.__new;
       ls.set('kc-fam',f.name);renderWrite();
       const t=$('#formTop');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});break;
     }
+    case 'delFamNo':ui.delFam='';renderWrite();break;
+    case 'delFamYes':{
+      const id=ui.delFam;ui.delFam='';if(!id||!store.deleteFamily){renderWrite();break}
+      const keys=Object.keys(S.weeks).filter(k=>S.weeks[k].famId===id);
+      store.deleteFamily(id,keys).then(()=>{
+        ls.set('kc-mine',JSON.stringify(getMine().filter(x=>x!==id)));
+        if(ui.famId===id){ui.famName='';ui.famTouched=true;ls.del('kc-fam')}
+        delete S.families[id];keys.forEach(k=>delete S.weeks[k]);
+        toast('가정을 삭제했어요');renderWrite();
+      }).catch(()=>toast('삭제하지 못했어요. 다시 시도해 주세요'));
+      break;
+    }
     case 'addFam':{
-      ui.addFam=true;ui.famName='';ui.famTouched=true;ui.addingWeek=false;delete drafts.__new;
+      ui.delFam='';ui.addFam=true;ui.famName='';ui.famTouched=true;ui.addingWeek=false;delete drafts.__new;
       renderWrite();const n=$('#famName');if(n)n.focus();break;
     }
     case 'toggleAddWeek':ui.addingWeek=!ui.addingWeek;renderWrite();break;
@@ -684,6 +778,8 @@ document.addEventListener('click',e=>{
     case 'save':saveWeek(key,b);break;
     case 'mode':ui.viewMode=b.dataset.mode;renderView();break;
     case 'pickKid':ui.viewKid=b.dataset.key;renderView();break;
+    case 'kidDetail':ui.sumKidKey=ui.sumKidKey===b.dataset.key?'':b.dataset.key;renderSumRes();{const d=$('.kd');if(d)d.closest('.panel').scrollIntoView({behavior:'smooth',block:'center'})}break;
+    case 'sortSum':ui.sortDir=b.dataset.dir;renderSum();break;
     case 'pickSumFam':ui.sumFam=ui.sumFam===b.dataset.id?'':b.dataset.id;renderSum();break;
     case 'pickSumKid':ui.sumKid=b.dataset.key;renderSum();break;
     case 'sumGo':ui.rangeTouched=true;ui.range={from:$('#rFrom').value,to:$('#rTo').value};renderSumRes();break;
@@ -692,8 +788,13 @@ document.addEventListener('click',e=>{
       if(!ui.range.from||ui.range.from>ui.range.to){toast('기간을 확인해 주세요');return}
       renderSumRes();
       if(!buildPrint()){toast('선택한 조건에 맞는 인증이 없어요');return}
-      window.print();break;
+      const btn=b,label=b.textContent;btn.disabled=true;btn.textContent='PDF 만드는 중…';
+      makePdf().then(async bl=>{const r=await savePdfBlob(bl,`SUC-Kids-Camp_${ui.range.from}_${ui.range.to}.pdf`);if(r==='cap')toast('PDF 저장을 마쳤어요');else if(r==='dl')toast('PDF를 내려받았어요. 폰은 파일 앱의 다운로드 폴더에 있어요');else if(r==='none')toast('이 화면에서는 저장이 막혀 있어요. 폰 브라우저로 파일을 직접 열어 주세요');else if(r&&r.startsWith('err:'))toast('PDF 저장 실패 ('+r.slice(4)+')')})
+        .catch(()=>{toast('PDF 만들기에 실패해서 인쇄 창을 열어요');try{window.print()}catch(e){}})
+        .finally(()=>{btn.disabled=false;btn.textContent=label;$('#printArea').innerHTML=''});
+      break;
     }
+    case 'seedDemo':if(store&&store.seed){store.seed();toast('예시를 다시 넣었어요')}break;
     case 'clearDemo':if(store&&store.clearAll){store.clearAll();toast('예시를 지웠어요')}break;
   }
 });
