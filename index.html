@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>SUC talk talk club</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="SUC talk talk club">
+<meta property="og:description" content="교회됨의 기름부음 · 주간 영어 인증">
+<meta name="description" content="교회됨의 기름부음 · 주간 영어 인증">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -42,7 +46,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);pa
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:14px 0}
 .lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:6px}
 .fld{width:100%;min-width:0;font:16px var(--body);color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px}
-.fld:focus{border-color:#8fb51a}
+.fld:focus,.fld:focus-visible{border-color:#7f9f17;outline:none;box-shadow:none}
+button,label,select,input{-webkit-tap-highlight-color:transparent}
 textarea.fld{resize:vertical;line-height:1.5}
 .row{display:flex;gap:8px;align-items:stretch}
 .btn{appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 15px var(--body);padding:11px 16px;border-radius:12px;cursor:pointer;min-height:46px}
@@ -231,7 +236,7 @@ input[type=date].fld::-webkit-date-and-time-value{text-align:left}
 /* ============ 설정 ============
    Firebase 웹앱 설정값을 아래에 붙여 넣으면 모든 가정이 같은 데이터를 함께 봐요.
    비워 두면 이 기기에만 저장되는 미리보기 모드로 열려요. (설정방법 파일 참고) */
-const FIREBASE_CONFIG = { apiKey:'AIzaSyCFK-al_bib3SYNweEOFCJqBBlRIQyZOS0', authDomain:'kidscamp-a1830.firebaseapp.com', projectId:'kidscamp-a1830', appId:'1:110457348039:web:13860fd5b94a0b39f343e2' };
+const FIREBASE_CONFIG = { apiKey:'', authDomain:'', projectId:'', appId:'' };
 const FB_VER = '10.12.5';
 
 const ITEMS = [
@@ -470,10 +475,11 @@ function renderWrite(){
 function monthWeek(ws){const t=addDays(ws,4),m=+t.slice(5,7),d=+t.slice(8,10);return `${m}월 ${Math.floor((d-1)/7)+1}주`}
 function kidText(k,ws){
   const SH=['교재','영상','영어책','시편'],n=itemCount(ws);
-  const L=[(k.name||'').trim()||'(이름 없음)',monthWeek(ws),'','1. 목표'];
+  const L=[`${(k.name||'').trim()||'(이름 없음)'} / ${monthWeek(ws)}`,'','1. 목표'];
   for(let ii=0;ii<n;ii++)L.push(ii===3?'-시편 23편':`-${SH[ii]}: ${((k.items[ii]||{}).goal||'').trim()}`.trimEnd());
-  L.push('','2. 확인');
-  for(let ii=0;ii<n;ii++){const x=k.items[ii]||{days:[]};L.push(`-${SH[ii]}: ${DAYS.filter((_,di)=>x.days[di]).join('')}`.trimEnd())}
+  const ck=[];
+  for(let ii=0;ii<n;ii++){const x=k.items[ii]||{days:[]},d=DAYS.filter((_,di)=>x.days[di]).join('');if(d)ck.push(`-${SH[ii]}: ${d}`)}
+  if(ck.length)L.push('','2. 확인',...ck);
   L.push('','느낀점');if((k.note||'').trim())L.push(k.note.trim());
   return L.join('\n');
 }
