@@ -100,7 +100,7 @@ select.pick{min-height:40px;font-size:14px;margin:0 0 4px;color:var(--ink);backg
 .kid .lbl{margin-top:14px}
 /* 박스 줄이기: 카드 안 카드를 없애고 얇은 선으로만 나눔 */
 .kid{background:none;border:0;border-radius:0;padding:16px 0 4px;margin-top:0}
-.kid+.kid{border-top:1px solid var(--line);margin-top:10px}
+.kid+.kid{border-top:1px solid var(--line);margin:10px -14px 0;padding-left:14px;padding-right:14px}
 .kid .fld{background:none;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:9px 2px}
 .kid .fld:focus,.kid .fld:focus-visible{border-bottom-color:#7f9f17}
 .kid .fld.name{font-weight:700;font-size:18px}
@@ -109,7 +109,7 @@ select.pick{min-height:40px;font-size:14px;margin:0 0 4px;color:var(--ink);backg
 .kid select.pick{width:auto;max-width:100%;border:0;font-size:13px;color:var(--muted);padding:6px 0;min-height:0;margin:2px 0 0}
 .kid .item{margin-top:16px}
 .kid ~ .btn.add,.wk-b>.btn.add{background:none}
-.kid textarea.fld{padding:8px 2px}
+.kid textarea.fld{padding:8px 2px;resize:none;min-height:0;overflow:hidden}
 
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eceee4;padding:4px;border-radius:12px;margin:14px 0}
 .seg button{border:0;background:none;border-radius:9px;padding:10px;font:700 15px var(--body);color:var(--muted);cursor:pointer}
@@ -132,7 +132,7 @@ select.pick{min-height:40px;font-size:14px;margin:0 0 4px;color:var(--ink);backg
 .kc-h b{font-size:16px}
 .wk.view .wk-b{background:#fff}
 .wk.view .kc{background:none;border:0;border-radius:0;padding:14px 0 4px;margin-top:0}
-.wk.view .kc+.kc{border-top:1px solid var(--line)}
+.wk.view .kc+.kc{border-top:1px solid var(--line);margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}
 .wk.view .kc-h+*{margin-top:8px}
 .tbw{overflow-x:auto}
 .tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:8px}
@@ -393,7 +393,7 @@ function kidForm(k,ki,ws){
       ${ii===3?'':`<input class="fld" data-f="goal" placeholder="${esc(it.ph)}" value="${esc(k.items[ii].goal)}" aria-label="${it.name} 주간 목표" autocomplete="off">`}
       <div class="days">${DAYS.map((d,di)=>`<label class="day"><input type="checkbox" data-f="day" data-d="${di}" ${k.items[ii].days[di]?'checked':''} aria-label="${it.name} ${d}요일"><span class="dn">${d}</span><span class="mk"></span></label>`).join('')}</div>
     </div>`).join('')}
-    <label class="lbl">느낀점<textarea class="fld" data-f="note" rows="2" placeholder="이번 주 영어 공부하며 느낀 점을 적어 주세요">${esc(k.note)}</textarea></label>
+    <label class="lbl">느낀점<textarea class="fld" data-f="note" rows="1" placeholder="이번 주 영어 공부하며 느낀 점을 적어 주세요">${esc(k.note)}</textarea></label>
   </section>`;
 }
 function weekCard(key){
