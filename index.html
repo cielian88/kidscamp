@@ -98,6 +98,18 @@ select.pick{min-height:40px;font-size:14px;margin:0 0 4px;color:var(--ink);backg
 .day:has(input:checked) .dn{color:var(--brand-d)}
 .day:has(input:focus-visible){outline:3px solid #6f9410;outline-offset:-3px}
 .kid .lbl{margin-top:14px}
+/* 박스 줄이기: 카드 안 카드를 없애고 얇은 선으로만 나눔 */
+.kid{background:none;border:0;border-radius:0;padding:16px 0 4px;margin-top:0}
+.kid+.kid{border-top:1px solid var(--line);margin-top:10px}
+.kid .fld{background:none;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:9px 2px}
+.kid .fld:focus,.kid .fld:focus-visible{border-bottom-color:#7f9f17}
+.kid .fld.name{font-weight:700;font-size:18px}
+.kid-h .cpk,.kid-h .x{border:0;background:none;width:36px;min-width:36px;height:36px;border-radius:8px}
+.kid-h .x{color:var(--danger);font-size:16px}
+.kid select.pick{width:auto;max-width:100%;border:0;font-size:13px;color:var(--muted);padding:6px 0;min-height:0;margin:2px 0 0}
+.kid .item{margin-top:16px}
+.kid ~ .btn.add,.wk-b>.btn.add{background:none}
+.kid textarea.fld{padding:8px 2px}
 
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eceee4;padding:4px;border-radius:12px;margin:14px 0}
 .seg button{border:0;background:none;border-radius:9px;padding:10px;font:700 15px var(--body);color:var(--muted);cursor:pointer}
@@ -118,6 +130,10 @@ select.pick{min-height:40px;font-size:14px;margin:0 0 4px;color:var(--ink);backg
 .kc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
 .kc-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .kc-h b{font-size:16px}
+.wk.view .wk-b{background:#fff}
+.wk.view .kc{background:none;border:0;border-radius:0;padding:14px 0 4px;margin-top:0}
+.wk.view .kc+.kc{border-top:1px solid var(--line)}
+.wk.view .kc-h+*{margin-top:8px}
 .tbw{overflow-x:auto}
 .tb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:8px}
 .tb th,.tb td{border:1px solid rgba(60,72,30,.15);padding:7px 0;text-align:center}
@@ -213,7 +229,7 @@ input[type=date].fld::-webkit-date-and-time-value{text-align:left}
 </header>
 
 <main class="wrap">
-  <div class="demo" id="demo" hidden>미리보기 모드예요. 이 기기에만 저장되고 예시 데이터가 들어 있어요. <button data-act="clearDemo">예시 지우기</button><button data-act="seedDemo">예시 다시 넣기</button></div>
+  <div class="demo" id="demo" hidden><span id="demoTxt">미리보기 모드예요. 이 기기에만 저장돼요. 다른 사람과 공유되지 않아요.</span></div>
   <section id="v-write"></section>
   <section id="v-view" hidden></section>
   <section id="v-sum" hidden></section>
@@ -236,13 +252,13 @@ input[type=date].fld::-webkit-date-and-time-value{text-align:left}
 /* ============ 설정 ============
    Firebase 웹앱 설정값을 아래에 붙여 넣으면 모든 가정이 같은 데이터를 함께 봐요.
    비워 두면 이 기기에만 저장되는 미리보기 모드로 열려요. (설정방법 파일 참고) */
-const FIREBASE_CONFIG = { apiKey:'', authDomain:'', projectId:'', appId:'' };
+const FIREBASE_CONFIG = { apiKey:'AIzaSyCFK-al_bib3SYNweEOFCJqBBlRIQyZOS0', authDomain:'kidscamp-a1830.firebaseapp.com', projectId:'kidscamp-a1830', appId:'1:110457348039:web:13860fd5b94a0b39f343e2' };
 const FB_VER = '10.12.5';
 
 const ITEMS = [
-  {name:'교재 및 놀이', short:'교재·놀이', ph:'예: 알파벳 카드 놀이 매일 10분'},
-  {name:'영상 및 노래', short:'영상·노래', ph:'예: 영어 동요 하루 1곡 따라 부르기'},
-  {name:'영어책',       short:'영어책',     ph:'예: 영어책 하루 1권 읽기'},
+  {name:'교재 및 놀이', short:'교재·놀이', ph:'이번 주 목표'},
+  {name:'영상 및 노래', short:'영상·노래', ph:'이번 주 목표'},
+  {name:'영어책',       short:'영어책',     ph:'이번 주 목표'},
   {name:'시편 23편 암송',    short:'시편 23편 암송',  ph:''}
 ];
 /* 4번 항목(시편 암송)은 2027년 2월에 시작하는 주간까지만 있고, 3월 첫 주(3/7 시작)부터는 3개 항목 */
@@ -300,39 +316,15 @@ function ensureDraft(key){
 }
 
 /* ============ 저장소: 미리보기(이 기기) / Firebase(모두 함께) ============ */
-function seedData(){
-  const cur = weekStartOf(new Date());
-  const fams = {
-    fdemo1:{name:'김하준네',roster:['김하준', '김하린', '김하율']},
-    fdemo2:{name:'박서윤네',roster:['박서윤']},
-    fdemo3:{name:'이도윤네',roster:['이도윤', '이도하']},
-    fdemo4:{name:'최지아네',roster:['최지아', '최지우', '최지민']},
-    fdemo5:{name:'정민준네',roster:['정민준', '정민서']},
-    fdemo6:{name:'강예준네',roster:['강예준']},
-    fdemo7:{name:'윤시우네',roster:['윤시우', '윤시아']},
-    fdemo8:{name:'한지호네',roster:['한지호', '한지안']},
-    fdemo9:{name:'오서준네',roster:['오서준']}
-  };
-  const goals = [['알파벳 카드 놀이 매일 10분','영어 동요 하루 1곡','영어책 하루 1권',''],['워크북 하루 2쪽','영어 만화 20분','그림책 3권 읽기','']];
-  const notes = ['동요를 따라 부르며 즐거워했어요.','처음에는 어려워했지만 점점 자신 있게 읽어요.','주말에 함께 책 읽는 시간이 좋았어요.'];
-  let n=7; const rnd=()=>{n=(n*48271)%2147483647;return n/2147483647};
-  const weeks={};
-  Object.keys(fams).forEach(fid=>{
-    for(let b=3;b>=1;b--){
-      const ws=addDays(cur,-7*b);
-      weeks[wid(fid,ws)]={famId:fid,weekStart:ws,savedAt:Date.now(),kids:fams[fid].roster.map((nm,ki)=>({
-        name:nm,note:notes[(b+ki)%3],
-        items:ITEMS.map((_,ii)=>({goal:goals[ki%2][ii]||'',days:[0,1,2,3,4,5,6].map(()=>rnd()<.62?1:0)}))
-      }))};
-    }
-  });
-  return {families:fams,weeks};
-}
 function makeLocalStore(){
   let data=null; const subs=[];
-  if(ls.get('kc-ver')!=='sun7'){ls.del('kc-local');ls.del('kc-seeded');ls.set('kc-ver','sun7')}
   try{const raw=localStorage.getItem('kc-local');if(raw)data=JSON.parse(raw)}catch(e){}
-  if(!data){data=ls.get('kc-seeded')?{families:{},weeks:{}}:seedData();ls.set('kc-seeded','1')}
+  if(!data)data={families:{},weeks:{}};
+  if(ls.get('kc-ver')!=='clean1'){
+    Object.keys(data.families||{}).forEach(id=>{if(id.startsWith('fdemo'))delete data.families[id]});
+    Object.keys(data.weeks||{}).forEach(k=>{if(k.startsWith('fdemo'))delete data.weeks[k]});
+    ls.set('kc-ver','clean1');try{localStorage.setItem('kc-local',JSON.stringify(data))}catch(e){}
+  }
   const persist=()=>{try{localStorage.setItem('kc-local',JSON.stringify(data))}catch(e){}};
   const emit=()=>subs.forEach(f=>f(clone(data)));
   return {
@@ -342,7 +334,6 @@ function makeLocalStore(){
     async deleteWeek(id){delete data.weeks[id];persist();emit()},
     async saveFamily(id,d){data.families[id]=clone(d);persist();emit()},
     async clearAll(){data={families:{},weeks:{}};persist();emit()},
-    async seed(){data=seedData();persist();emit()},
     async deleteFamily(id,keys){keys.forEach(k=>delete data.weeks[k]);delete data.families[id];persist();emit()}
   };
 }
@@ -395,20 +386,20 @@ function weekOptions(fid){
 }
 function kidForm(k,ki,ws){
   return `<section class="kid" data-k="${ki}">
-    <div class="kid-h"><input class="fld name" data-f="name" placeholder="아이 이름" value="${esc(k.name)}" maxlength="12" aria-label="아이 이름" autocomplete="off"><span class="star" data-star>★ ${kidTalents(k)}</span><button class="cpk" data-act="copyKid" aria-label="이 아이 복사"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button><button class="x" data-act="delKid" aria-label="아이 삭제">✕</button></div>
+    <div class="kid-h"><input class="fld name" data-f="name" placeholder="아이 이름" value="${esc(k.name)}" maxlength="12" aria-label="아이 이름" autocomplete="off"><span class="star" data-star>★ ${kidTalents(k)}</span><button class="cpk" data-act="copyKid" aria-label="이 아이 복사"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V7a2 2 0 0 1 2-2h8"/></svg></button><button class="x" data-act="delKid" aria-label="아이 삭제">✕</button></div>
     <select class="fld pick" data-f="copyGoal" aria-label="목표 불러오기"><option value="">목표 불러오기 (1~3번 항목)</option><option value="prev">지난주 작성한 항목</option></select>
     ${ITEMS.slice(0,itemCount(ws)).map((_,ii,_a,it=itemOf(ii,ws))=>`<div class="item" data-i="${ii}">
       <div class="item-h"><span class="no">${ii+1}</span>${it.name}</div>
       ${ii===3?'':`<input class="fld" data-f="goal" placeholder="${esc(it.ph)}" value="${esc(k.items[ii].goal)}" aria-label="${it.name} 주간 목표" autocomplete="off">`}
       <div class="days">${DAYS.map((d,di)=>`<label class="day"><input type="checkbox" data-f="day" data-d="${di}" ${k.items[ii].days[di]?'checked':''} aria-label="${it.name} ${d}요일"><span class="dn">${d}</span><span class="mk"></span></label>`).join('')}</div>
     </div>`).join('')}
-    <label class="lbl">느낀점<textarea class="fld" data-f="note" rows="3" placeholder="이번 주 영어 공부하며 느낀 점을 적어 주세요">${esc(k.note)}</textarea></label>
+    <label class="lbl">느낀점<textarea class="fld" data-f="note" rows="2" placeholder="이번 주 영어 공부하며 느낀 점을 적어 주세요">${esc(k.note)}</textarea></label>
   </section>`;
 }
 function weekCard(key){
   const w=modelOf(key),open=ui.open.has(key),saved=!!S.weeks[key],dirty=!!drafts[key],locked=saved&&!dirty&&isLocked(w.weekStart);
   return `<article class="wk ${open?'open':''}" data-key="${key}">
-    <button class="wk-cp" data-act="copyWeek" aria-label="이 주간 전체 복사"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+    <button class="wk-cp" data-act="copyWeek" aria-label="이 주간 전체 복사"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V7a2 2 0 0 1 2-2h8"/></svg></button>
     <button class="wk-h" data-act="toggle" aria-expanded="${open}"><span class="wk-t"><b>${weekLabel(w.weekStart)}</b><small>아이 ${w.kids.length}명 · <span data-total>★ ${weekTalents(w)}</span> · <i class="st ${dirty?'warn':''}" data-st>${locked?'수정 마감':dirty?(saved?'수정 중':'저장 전'):'저장됨'}</i></small></span><span class="chev"></span></button>
     <div class="wk-b" ${open?'':'hidden'}>
       ${locked?`<div style="margin-top:12px">${w.kids.map(k=>kidCard(k,w.weekStart)).join('')}</div><p class="hint">주간이 끝나고 한 달이 지나서 수정할 수 없어요.</p>`:`
@@ -453,14 +444,14 @@ function renderWrite(){
     if(m==='edit')h+=`<div class="delbox"><b>가정 이름 수정</b><input id="famEditName" class="fld" style="margin-top:8px" value="${fn}" maxlength="20" autocomplete="off" aria-label="가정 이름 수정"><div class="row"><button class="btn" data-act="delFamNo">취소</button><button class="btn" data-act="editFamSave">저장</button></div></div>`;
     else if(m==='del')h+=`<div class="delbox"><b>${fn}</b> 가정과 그 인증 기록을 모두 삭제할까요? 되돌릴 수 없어요.<div class="row"><button class="btn" data-act="delFamNo">취소</button><button class="btn danger-o" data-act="delFamYes">삭제</button></div></div>`;
     else h+=`<div class="delbox"><b>${fn}</b> 가정<div class="row"><button class="btn" data-act="famEdit">이름 수정</button>${fams.length>1?'<button class="btn danger-o" data-act="famDel">삭제</button>':''}<button class="btn" data-act="delFamNo">닫기</button></div></div>`;}
-  if(adding)h+=`<input id="famName" class="fld" value="${esc(ui.famName)}" placeholder="가정 이름 (예: 김하준네)" maxlength="20" autocomplete="off" aria-label="가정 이름"><p class="hint" style="text-align:left;padding:8px 0 0">${fams.length?'새 가정 이름을 쓰세요. 저장하면 이름 버블이 생기고 이 칸은 접혀요.':'처음이면 가정 이름을 쓰고 아래에 아이 이름과 인증을 입력하세요. 저장하면 이름 버블이 생겨요.'}</p>`;
+  if(adding)h+=`<input id="famName" class="fld" value="${esc(ui.famName)}" placeholder="가정 이름" maxlength="20" autocomplete="off" aria-label="가정 이름"><p class="hint" style="text-align:left;padding:8px 0 0">${fams.length?'새 가정 이름을 쓰세요. 저장하면 이름 버블이 생기고 이 칸은 접혀요.':'처음이면 가정 이름을 쓰고 아래에 아이 이름과 인증을 입력하세요. 저장하면 이름 버블이 생겨요.'}</p>`;
   else if(fams.length)h+=`<p class="hint" style="text-align:left;padding:0;margin:6px 0 -4px;font-size:12px;line-height:1.3">${fams.length>1?'가정 이름을 꾹 누르면 이름 수정·삭제를 할 수 있어요.':'가정 이름을 꾹 누르면 이름을 수정할 수 있어요.'}</p>`;
   h+='</div>';
   const keys=ui.famId?famWeekKeys(ui.famId):[];
   if(!ui.famId&&!adding){
     h+='<div class="empty">내 가정 이름을 눌러 주세요.</div>';
   }else if(keys.length){
-    h+=`<div class="sec-head" id="formTop"><button class="btn line" style="width:100%" data-act="toggleAddWeek">＋ 새 주간 추가</button></div>`;
+    h+=`<div class="sec-head" id="formTop" style="justify-content:flex-end"><button class="btn line" data-act="toggleAddWeek">＋ 새 주간 추가</button></div>`;
     if(ui.addingWeek){
       const wo=weekOptions(ui.famId);
       h+=wo.out.length?`<div class="panel"><label class="lbl" for="newWeekSel">주간 선택</label><select id="newWeekSel" class="fld">${wo.out.map(ws=>`<option value="${ws}" ${ws===wo.def?'selected':''}>${weekLabel(ws)}${ws===wo.cur?' (이번 주)':''}</option>`).join('')}</select><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-act="cancelAddWeek">취소</button><button class="btn primary" data-act="confirmAddWeek">주간 추가</button></div></div>`:`<div class="panel hint">추가할 수 있는 주간이 없어요.</div>`;
@@ -468,7 +459,12 @@ function renderWrite(){
     h+=keys.map(weekCard).join('');
   }else{
     newDraft();
-    h+=`<div class="sec-head" id="formTop"><h2>${ui.famId?esc(famName(ui.famId))+' ':''}이번 주 인증 쓰기</h2></div>`+weekCard('__new');
+    h+=`<div class="sec-head" id="formTop" style="justify-content:flex-end"><button class="btn line" data-act="toggleAddWeek">＋ 새 주간 추가</button></div>`;
+    if(ui.addingWeek){
+      const wo=weekOptions(ui.famId||''),cw=drafts.__new.weekStart;
+      h+=`<div class="panel"><label class="lbl" for="newWeekSel">주간 선택</label><select id="newWeekSel" class="fld">${wo.out.map(ws=>`<option value="${ws}" ${ws===cw?'selected':''}>${weekLabel(ws)}${ws===wo.cur?' (이번 주)':''}</option>`).join('')}</select><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-act="cancelAddWeek">취소</button><button class="btn primary" data-act="confirmAddWeek">주간 선택</button></div></div>`;
+    }
+    h+=weekCard('__new');
   }
   el.innerHTML=h;refreshPicks();
 }
@@ -480,7 +476,7 @@ function kidText(k,ws){
   const ck=[];
   for(let ii=0;ii<n;ii++){const x=k.items[ii]||{days:[]},d=DAYS.filter((_,di)=>x.days[di]).join('');if(d)ck.push(`-${SH[ii]}: ${d}`)}
   if(ck.length)L.push('','2. 확인',...ck);
-  L.push('','느낀점');if((k.note||'').trim())L.push(k.note.trim());
+  if(ck.length||(k.note||'').trim()){L.push('','느낀점');if((k.note||'').trim())L.push(k.note.trim())}
   return L.join('\n');
 }
 async function copyText(t){
@@ -863,6 +859,9 @@ document.addEventListener('click',e=>{
     case 'toggleAddWeek':ui.addingWeek=!ui.addingWeek;renderWrite();break;
     case 'cancelAddWeek':ui.addingWeek=false;renderWrite();break;
     case 'confirmAddWeek':{
+      if(!ui.famId||!famWeekKeys(ui.famId).length){
+        const ws0=$('#newWeekSel').value;drafts.__new.weekStart=ws0;ui.addingWeek=false;renderWrite();break;
+      }
       const ws=$('#newWeekSel').value,k=wid(ui.famId,ws),roster=(S.families[ui.famId].roster||[]);
       drafts[k]={famId:ui.famId,weekStart:ws,kids:(roster.length?roster:['']).map(n=>blankKid(n,ws))};
       ui.open.add(k);ui.addingWeek=false;renderWrite();
@@ -903,8 +902,6 @@ document.addEventListener('click',e=>{
         .finally(()=>{btn.disabled=false;btn.textContent=label;$('#printArea').innerHTML=''});
       break;
     }
-    case 'seedDemo':if(store&&store.seed){store.seed();toast('예시를 다시 넣었어요')}break;
-    case 'clearDemo':if(store&&store.clearAll){store.clearAll();toast('예시를 지웠어요')}break;
   }
 });
 document.addEventListener('change',e=>{
