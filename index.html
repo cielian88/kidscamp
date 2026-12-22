@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>SUC Kids Camp</title>
+<title>SUC talk talk club</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -46,6 +46,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);pa
 textarea.fld{resize:vertical;line-height:1.5}
 .row{display:flex;gap:8px;align-items:stretch}
 .btn{appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 15px var(--body);padding:11px 16px;border-radius:12px;cursor:pointer;min-height:46px}
+select.pick{min-height:40px;font-size:14px;margin:0 0 4px;color:var(--ink);background:#fff}
+.btn.line{background:#fff;border-color:#7f9f17;color:var(--brand-d)}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-d)}
 .btn.danger-o{color:var(--danger);border-color:#efc2bb;background:var(--danger-soft)}
 .btn:disabled{opacity:.55}
@@ -72,6 +74,8 @@ textarea.fld{resize:vertical;line-height:1.5}
 .kid{background:#f8faf2;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
 .kid-h{display:flex;gap:8px;align-items:center}
 .kid-h .name{flex:1;font-weight:700}
+.wk{position:relative}.wk-cp{position:absolute;top:10px;right:44px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:0;background:none;color:var(--muted);cursor:pointer}.wk[data-key] .wk-t{padding-right:44px}
+.cpk{flex:none;width:40px;height:44px;display:grid;place-items:center;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
 .star{flex:none;background:var(--gold-soft);color:var(--gold-ink);border-radius:999px;padding:4px 10px;font:700 13px var(--body);white-space:nowrap}
 .x{flex:none;min-width:44px;height:44px;border-radius:10px;border:1.5px solid #efc2bb;background:var(--danger-soft);color:var(--danger);font:700 14px var(--body);cursor:pointer}
 .item{margin-top:14px}
@@ -158,6 +162,21 @@ input[type=date].fld::-webkit-date-and-time-value{text-align:left}
 #printArea.pm .pw{margin:0 0 8pt}
 #printArea.pm .pwh{font-weight:700;font-size:10.5pt}
 #printArea.pm .note{background:#fff;border:1pt solid #bbb}
+#printArea .ff h1{font:700 18pt var(--body);margin:0 0 6pt}
+#printArea .fmeta{display:flex;gap:24px;font-size:12pt;margin:0 0 12pt}#printArea .fmeta span{flex:1}
+#printArea .fmeta u{display:inline-block;min-width:150px;border-bottom:1.2pt solid #000;text-decoration:none;padding:0 4px;min-height:16pt;vertical-align:bottom}
+#printArea .fk{margin:0 0 12pt;break-inside:avoid}
+#printArea .fkh{font-size:12pt;font-weight:700;margin:0 0 4pt;display:flex;gap:16px;align-items:flex-end}
+#printArea .fkh u{flex:1;border-bottom:1.2pt solid #000;text-decoration:none;min-height:16pt;padding:0 4px}
+#printArea .fkh .tal{font-weight:400;font-size:11pt;white-space:nowrap}
+#printArea .ft{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5pt}
+#printArea .ft th,#printArea .ft td{border:1.2pt solid #000;text-align:center;padding:0}
+#printArea .ft thead th{background:#eee;height:18pt;font-size:10.5pt}
+#printArea .ft tbody th{width:32%;text-align:left;padding:3pt 5pt;vertical-align:top;font-weight:700;font-size:9.5pt;white-space:normal}
+#printArea .ft tbody td{height:30pt}
+#printArea .ft .gl{font-weight:400;font-size:9pt;color:#444;margin-top:3pt;border-bottom:.8pt solid #888;height:9pt}
+#printArea .bx{display:inline-block;width:17pt;height:17pt;border:1.4pt solid #000;border-radius:3pt;vertical-align:middle}
+#printArea .ft .nt{height:30pt!important}
 @media print{
   @page{margin:14mm}
   body{background:#fff;padding:0}
@@ -178,7 +197,7 @@ input[type=date].fld::-webkit-date-and-time-value{text-align:left}
 
 <header class="top">
   <div class="wrap">
-    <h1>SUC Kids Camp</h1>
+    <h1>SUC talk talk club</h1>
     <p>교회됨의 기름부음 · 인증할 때마다 달란트 1개</p>
     <nav class="tabs" role="tablist" aria-label="메뉴">
       <button class="tab" id="t-write" role="tab" aria-selected="true" data-act="tab" data-tab="write">인증하기</button>
@@ -371,7 +390,8 @@ function weekOptions(fid){
 }
 function kidForm(k,ki,ws){
   return `<section class="kid" data-k="${ki}">
-    <div class="kid-h"><input class="fld name" data-f="name" placeholder="아이 이름" value="${esc(k.name)}" maxlength="12" aria-label="아이 이름" autocomplete="off"><span class="star" data-star>★ ${kidTalents(k)}</span><button class="x" data-act="delKid" aria-label="아이 삭제">✕</button></div>
+    <div class="kid-h"><input class="fld name" data-f="name" placeholder="아이 이름" value="${esc(k.name)}" maxlength="12" aria-label="아이 이름" autocomplete="off"><span class="star" data-star>★ ${kidTalents(k)}</span><button class="cpk" data-act="copyKid" aria-label="이 아이 복사"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button><button class="x" data-act="delKid" aria-label="아이 삭제">✕</button></div>
+    <select class="fld pick" data-f="copyGoal" aria-label="목표 불러오기"><option value="">목표 불러오기 (1~3번 항목)</option><option value="prev">지난주 작성한 항목</option></select>
     ${ITEMS.slice(0,itemCount(ws)).map((_,ii,_a,it=itemOf(ii,ws))=>`<div class="item" data-i="${ii}">
       <div class="item-h"><span class="no">${ii+1}</span>${it.name}</div>
       ${ii===3?'':`<input class="fld" data-f="goal" placeholder="${esc(it.ph)}" value="${esc(k.items[ii].goal)}" aria-label="${it.name} 주간 목표" autocomplete="off">`}
@@ -383,6 +403,7 @@ function kidForm(k,ki,ws){
 function weekCard(key){
   const w=modelOf(key),open=ui.open.has(key),saved=!!S.weeks[key],dirty=!!drafts[key],locked=saved&&!dirty&&isLocked(w.weekStart);
   return `<article class="wk ${open?'open':''}" data-key="${key}">
+    <button class="wk-cp" data-act="copyWeek" aria-label="이 주간 전체 복사"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
     <button class="wk-h" data-act="toggle" aria-expanded="${open}"><span class="wk-t"><b>${weekLabel(w.weekStart)}</b><small>아이 ${w.kids.length}명 · <span data-total>★ ${weekTalents(w)}</span> · <i class="st ${dirty?'warn':''}" data-st>${locked?'수정 마감':dirty?(saved?'수정 중':'저장 전'):'저장됨'}</i></small></span><span class="chev"></span></button>
     <div class="wk-b" ${open?'':'hidden'}>
       ${locked?`<div style="margin-top:12px">${w.kids.map(k=>kidCard(k,w.weekStart)).join('')}</div><p class="hint">주간이 끝나고 한 달이 지나서 수정할 수 없어요.</p>`:`
@@ -418,18 +439,23 @@ function renderWrite(){
   ui.famId=resolveFam();
   const mine=getMine();
   if(!mine.length&&ls.get('kc-fam')){const f=famList().find(f=>normName(f.name)===normName(ls.get('kc-fam')));if(f){addMine(f.id);mine.push(f.id)}}
-  const fams=famList().filter(f=>mine.includes(f.id)),adding=ui.addFam||!ui.famId;
+  const fams=famList().filter(f=>mine.includes(f.id));
+  if(fams.length){ui.addFam=false;if(!fams.some(f=>f.id===ui.famId)){ui.famId=fams[0].id;ui.famName=fams[0].name;ui.famTouched=true}}
+  const adding=!fams.length;
   let h=`<div class="panel"><span class="lbl">가정 이름</span>`;
-  if(fams.length)h+=`<div class="chips" style="margin-bottom:${adding||ui.delFam?'12px':'0'}">${fams.map(f=>`<button class="chip ${ui.famId===f.id&&!ui.addFam?'on':''}" data-act="pickFam" data-id="${f.id}">${esc(f.name)}</button>`).join('')}<button class="chip ${ui.addFam?'on':''}" data-act="addFam" aria-label="가정 추가">＋</button></div>`;
-  if(ui.delFam&&S.families[ui.delFam])h+=`<div class="delbox"><b>${esc(S.families[ui.delFam].name)}</b> 가정과 그 인증 기록을 모두 삭제할까요? 되돌릴 수 없어요.<div class="row"><button class="btn" data-act="delFamNo">취소</button><button class="btn danger-o" data-act="delFamYes">삭제</button></div></div>`;
+  if(fams.length)h+=`<div class="chips" style="margin-bottom:${adding||ui.delFam?'12px':'0'}">${fams.map(f=>`<button class="chip ${ui.famId===f.id&&!ui.addFam?'on':''}" data-act="pickFam" data-id="${f.id}">${esc(f.name)}</button>`).join('')}</div>`;
+  if(ui.delFam&&S.families[ui.delFam]){const fn=esc(S.families[ui.delFam].name),m0=ui.famMode||'menu',m=(m0==='menu'&&fams.length<2)?'edit':m0;
+    if(m==='edit')h+=`<div class="delbox"><b>가정 이름 수정</b><input id="famEditName" class="fld" style="margin-top:8px" value="${fn}" maxlength="20" autocomplete="off" aria-label="가정 이름 수정"><div class="row"><button class="btn" data-act="delFamNo">취소</button><button class="btn" data-act="editFamSave">저장</button></div></div>`;
+    else if(m==='del')h+=`<div class="delbox"><b>${fn}</b> 가정과 그 인증 기록을 모두 삭제할까요? 되돌릴 수 없어요.<div class="row"><button class="btn" data-act="delFamNo">취소</button><button class="btn danger-o" data-act="delFamYes">삭제</button></div></div>`;
+    else h+=`<div class="delbox"><b>${fn}</b> 가정<div class="row"><button class="btn" data-act="famEdit">이름 수정</button>${fams.length>1?'<button class="btn danger-o" data-act="famDel">삭제</button>':''}<button class="btn" data-act="delFamNo">닫기</button></div></div>`;}
   if(adding)h+=`<input id="famName" class="fld" value="${esc(ui.famName)}" placeholder="가정 이름 (예: 김하준네)" maxlength="20" autocomplete="off" aria-label="가정 이름"><p class="hint" style="text-align:left;padding:8px 0 0">${fams.length?'새 가정 이름을 쓰세요. 저장하면 이름 버블이 생기고 이 칸은 접혀요.':'처음이면 가정 이름을 쓰고 아래에 아이 이름과 인증을 입력하세요. 저장하면 이름 버블이 생겨요.'}</p>`;
-  else if(fams.length)h+=`<p class="hint" style="text-align:left;padding:0;margin:6px 0 -4px;font-size:12px;line-height:1.3">가정 이름을 꾹 누르면 삭제할 수 있어요.</p>`;
+  else if(fams.length)h+=`<p class="hint" style="text-align:left;padding:0;margin:6px 0 -4px;font-size:12px;line-height:1.3">${fams.length>1?'가정 이름을 꾹 누르면 이름 수정·삭제를 할 수 있어요.':'가정 이름을 꾹 누르면 이름을 수정할 수 있어요.'}</p>`;
   h+='</div>';
   const keys=ui.famId?famWeekKeys(ui.famId):[];
   if(!ui.famId&&!adding){
     h+='<div class="empty">내 가정 이름을 눌러 주세요.</div>';
   }else if(keys.length){
-    h+=`<div class="sec-head" id="formTop"><h2>${esc(famName(ui.famId))} 주간 인증</h2><button class="btn primary" data-act="toggleAddWeek">＋ 새 주간 추가</button></div>`;
+    h+=`<div class="sec-head" id="formTop"><button class="btn line" style="width:100%" data-act="toggleAddWeek">＋ 새 주간 추가</button></div>`;
     if(ui.addingWeek){
       const wo=weekOptions(ui.famId);
       h+=wo.out.length?`<div class="panel"><label class="lbl" for="newWeekSel">주간 선택</label><select id="newWeekSel" class="fld">${wo.out.map(ws=>`<option value="${ws}" ${ws===wo.def?'selected':''}>${weekLabel(ws)}${ws===wo.cur?' (이번 주)':''}</option>`).join('')}</select><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" data-act="cancelAddWeek">취소</button><button class="btn primary" data-act="confirmAddWeek">주간 추가</button></div></div>`:`<div class="panel hint">추가할 수 있는 주간이 없어요.</div>`;
@@ -439,7 +465,34 @@ function renderWrite(){
     newDraft();
     h+=`<div class="sec-head" id="formTop"><h2>${ui.famId?esc(famName(ui.famId))+' ':''}이번 주 인증 쓰기</h2></div>`+weekCard('__new');
   }
-  el.innerHTML=h;
+  el.innerHTML=h;refreshPicks();
+}
+function kidText(k,ws){
+  const L=[(k.name||'').trim()||'(이름 없음)',''];
+  for(let ii=0;ii<itemCount(ws);ii++){
+    const it=itemOf(ii,ws),x=k.items[ii]||{days:[]};
+    const days=DAYS.filter((_,di)=>x.days[di]).join(''),g=(x.goal||'').trim();
+    const tail=[ii===3?'':g,days?`(${days})`:''].filter(Boolean).join(' ');
+    L.push(`${ii+1}. ${it.name} :${tail?' '+tail:''}`);
+  }
+  L.push('','느낀점');if((k.note||'').trim())L.push(k.note.trim());
+  return L.join('\n');
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);toast('복사했어요');return}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.focus();a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'복사했어요':'복사하지 못했어요')}catch(e){toast('복사하지 못했어요')}
+}
+function refreshPicks(root){
+  (root||document).querySelectorAll('#v-write .wk[data-key]').forEach(card=>{
+    const key=card.dataset.key,m=(typeof modelOf==='function')?modelOf(key):null;if(!m)return;
+    card.querySelectorAll('.kid').forEach(kd=>{
+      const sel=kd.querySelector('select.pick');if(!sel)return;
+      const idx=+kd.dataset.k;
+      let h='<option value="">목표 불러오기 (1~3번 항목)</option><option value="prev">지난주 작성한 항목</option>';
+      m.kids.forEach((x,j)=>{const nm=(x.name||'').trim();if(j!==idx&&nm)h+=`<option value="k${j}">이번주 ${esc(nm)}</option>`});
+      if(sel.innerHTML!==h){sel.innerHTML=h;sel.value=''}
+    });
+  });
 }
 function markDirty(key){
   const c=$(`.wk[data-key="${key}"]`);if(!c)return;
@@ -475,6 +528,15 @@ async function saveWeek(origKey,btn){
     S.weeks[key]=doc;
     await withTimeout(store.saveWeek(key,doc),12000);
     delete drafts[origKey];
+    if(prev&&kids.length>=prev.kids.length){
+      const ren=[];prev.kids.forEach((pk,i)=>{if(pk.name&&kids[i]&&kids[i].name!==pk.name)ren.push([pk.name,kids[i].name])});
+      if(ren.length)for(const k2 of Object.keys(S.weeks)){
+        const wk=S.weeks[k2];if(wk.famId!==famId||k2===key)continue;
+        let ch=false;
+        const kk=wk.kids.map(k=>{const r=ren.find(x=>x[0]===k.name);if(r&&!wk.kids.some(o=>o.name===r[1])){ch=true;return Object.assign({},k,{name:r[1]})}return k});
+        if(ch){const d2=Object.assign({},wk,{kids:kk});S.weeks[k2]=d2;try{await withTimeout(store.saveWeek(k2,d2),8000)}catch(e){}}
+      }
+    }
     const newest=Object.keys(S.weeks).filter(k=>S.weeks[k].famId===famId).reduce((m,k)=>S.weeks[k].weekStart>m?S.weeks[k].weekStart:m,'');
     if(newFam||w.weekStart>=newest){
       const fam=Object.assign({},famBase,{roster:kids.map(k=>k.name)});
@@ -609,7 +671,7 @@ function buildPrint(){
   const fids=Object.keys(byFam).sort((a,b)=>famName(a).localeCompare(famName(b),'ko'));
   if(!fids.length)return false;
   const scope=(famSel?famName(famSel):'전체 가정')+(kn?` · ${kn}`:'');
-  $('#printArea').innerHTML=`<h1>SUC Kids Camp</h1><p class="meta">영어 인증 기록 · ${esc(scope)} · ${dots(from)} ~ ${dots(to)} · 출력일 ${dots(todayIso())}</p>`+
+  $('#printArea').innerHTML=`<h1>SUC talk talk club</h1><p class="meta">영어 인증 기록 · ${esc(scope)} · ${dots(from)} ~ ${dots(to)} · 출력일 ${dots(todayIso())}</p>`+
     fids.map(f=>`<section><h2>${esc(famName(f))}</h2>${Object.keys(byFam[f]).sort((a,b)=>a.localeCompare(b,'ko')).map(n=>{
       const rows=byFam[f][n].sort((a,b)=>a.ws.localeCompare(b.ws));
       const tot=rows.reduce((a,r)=>a+kidTalentsIn(r.k,r.ws,from,to),0);
@@ -653,6 +715,13 @@ async function savePdfBlob(blob,name){
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);return 'dl';
 }
+function buildForm(){
+  const ws=weekStartOf(new Date()),fam=null;
+  const names=['','',''];
+  const n=itemCount(ws);
+  const kid=nm=>`<div class="fk"><div class="fkh">아이 이름 <u>${esc(nm)}</u><span class="tal">달란트 합계 ______ 개</span></div><table class="ft"><thead><tr><th>항목 · 목표</th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${ITEMS.slice(0,n).map((_,ii)=>{const it=itemOf(ii,ws);return `<tr><th scope="row">${ii+1}. ${esc(it.short)}${ii===3?'':'<div class="gl"></div>'}</th>${DAYS.map(()=>'<td><span class="bx"></span></td>').join('')}</tr>`}).join('')}<tr><th>느낀점</th><td class="nt" colspan="7"></td></tr></tbody></table></div>`;
+  $('#printArea').innerHTML=`<div class="ff"><h1>SUC talk talk club 주간 인증표</h1><div class="fmeta"><span>가정 이름 <u>${esc(fam?fam.name:'')}</u></span><span>주간 <u>${weekLabel(ws)}</u></span></div>${names.map(kid).join('')}</div>`;
+}
 window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 
 /* ============ 화면 전환과 이벤트 ============ */
@@ -680,13 +749,31 @@ vw.addEventListener('input',e=>{
   const t=e.target,f=t.dataset.f;if(!f||f==='day')return;
   const key=keyOf(t);if(!key)return;
   const k=ensureDraft(key).kids[+t.closest('.kid').dataset.k];
-  if(f==='name')k.name=t.value;
+  if(f==='name'){k.name=t.value;refreshPicks()}
   else if(f==='goal')k.items[+t.closest('.item').dataset.i].goal=t.value;
   else if(f==='note')k.note=t.value;
   markDirty(key);
 });
 vw.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.f==='copyGoal'){
+    const v=t.value;if(!v)return;
+    const key=keyOf(t);if(!key)return;
+    const d=ensureDraft(key),idx=+t.closest('.kid').dataset.k,k=d.kids[idx];
+    let src=null;
+    if(v==='prev'){
+      const nm=(k.name||'').trim();
+      const prevWk=Object.values(S.weeks).filter(w=>w.famId===d.famId&&w.weekStart<d.weekStart&&w.kids.some(x=>x.name===nm)).sort((a,b)=>b.weekStart.localeCompare(a.weekStart))[0];
+      if(nm&&prevWk)src=prevWk.kids.find(x=>x.name===nm);
+      if(!src){toast(nm?'지난 주간에 이 아이의 목표가 없어요':'아이 이름을 먼저 입력해 주세요');t.value='';return}
+    }else{
+      src=d.kids[+v.slice(1)];
+      if(!src||src===k){toast('불러올 아이가 없어요');t.value='';return}
+    }
+    for(let ii=0;ii<3;ii++)k.items[ii].goal=((src.items[ii]||{}).goal||'');
+    markDirty(key);renderWrite();toast('목표를 불러왔어요');
+    return;
+  }
   if(t.id==='famName'){
     const before=ui.famId;ui.famName=t.value.trim();ui.famTouched=true;
     if(ui.famName)ls.set('kc-fam',ui.famName);
@@ -708,7 +795,7 @@ let lpFired=false,lpT=0;
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('[data-act=pickFam]');if(!b)return;
   const x=e.clientX,y=e.clientY;clearTimeout(lpT);
-  lpT=setTimeout(()=>{lpFired=true;ui.delFam=b.dataset.id;ui.addFam=false;renderWrite();if(navigator.vibrate)try{navigator.vibrate(20)}catch(_){}},600);
+  lpT=setTimeout(()=>{lpFired=true;ui.famMode='menu';ui.delFam=b.dataset.id;ui.addFam=false;renderWrite();{const i=$('#famEditName');if(i){i.focus();i.select()}}if(navigator.vibrate)try{navigator.vibrate(20)}catch(_){}},600);
   b._p=[x,y];
 });
 ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lpT)));
@@ -735,9 +822,26 @@ document.addEventListener('click',e=>{
       ls.set('kc-fam',f.name);renderWrite();
       const t=$('#formTop');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});break;
     }
-    case 'delFamNo':ui.delFam='';renderWrite();break;
+    case 'copyWeek':{const key=b.closest('.wk').dataset.key,w=modelOf(key);copyText(w.kids.filter(k=>(k.name||'').trim()).map(k=>kidText(k,w.weekStart)).join('\n\n'));break}
+    case 'copyKid':{const key=b.closest('.wk').dataset.key,w=modelOf(key);copyText(kidText(w.kids[+b.closest('.kid').dataset.k],w.weekStart));break}
+    case 'delFamNo':ui.delFam='';ui.famMode='';renderWrite();break;
+    case 'famEdit':ui.famMode='edit';renderWrite();{const i=$('#famEditName');if(i){i.focus();i.select()}}break;
+    case 'famDel':ui.famMode='del';renderWrite();break;
+    case 'editFamSave':{
+      const id=ui.delFam,f=S.families[id],v=(($('#famEditName')||{}).value||'').trim();
+      if(!f)break;if(!v){toast('가정 이름을 입력해 주세요');break}
+      if(Object.keys(S.families).some(k=>k!==id&&normName(S.families[k].name)===normName(v))){toast('같은 이름의 가정이 이미 있어요');break}
+      const old=f.name,nf={...f,name:v};
+      Promise.resolve(store.saveFamily(id,nf)).then(()=>{
+        S.families[id]=nf;
+        if(normName(ls.get('kc-fam'))===normName(old))ls.set('kc-fam',v);
+        if(ui.famId===id)ui.famName=v;
+        ui.delFam='';ui.famMode='';toast('가정 이름을 바꿨어요');renderWrite();
+      }).catch(()=>toast('수정하지 못했어요. 다시 시도해 주세요'));
+      break;
+    }
     case 'delFamYes':{
-      const id=ui.delFam;ui.delFam='';if(!id||!store.deleteFamily){renderWrite();break}
+      const id=ui.delFam;ui.delFam='';ui.famMode='';if(!id||!store.deleteFamily){renderWrite();break}
       const keys=Object.keys(S.weeks).filter(k=>S.weeks[k].famId===id);
       store.deleteFamily(id,keys).then(()=>{
         ls.set('kc-mine',JSON.stringify(getMine().filter(x=>x!==id)));
@@ -789,7 +893,7 @@ document.addEventListener('click',e=>{
       renderSumRes();
       if(!buildPrint()){toast('선택한 조건에 맞는 인증이 없어요');return}
       const btn=b,label=b.textContent;btn.disabled=true;btn.textContent='PDF 만드는 중…';
-      makePdf().then(async bl=>{const r=await savePdfBlob(bl,`SUC-Kids-Camp_${ui.range.from}_${ui.range.to}.pdf`);if(r==='cap')toast('PDF 저장을 마쳤어요');else if(r==='dl')toast('PDF를 내려받았어요. 폰은 파일 앱의 다운로드 폴더에 있어요');else if(r==='none')toast('이 화면에서는 저장이 막혀 있어요. 폰 브라우저로 파일을 직접 열어 주세요');else if(r&&r.startsWith('err:'))toast('PDF 저장 실패 ('+r.slice(4)+')')})
+      makePdf().then(async bl=>{const r=await savePdfBlob(bl,`SUC-talk-talk-club_${ui.range.from}_${ui.range.to}.pdf`);if(r==='cap')toast('PDF 저장을 마쳤어요');else if(r==='dl')toast('PDF를 내려받았어요. 폰은 파일 앱의 다운로드 폴더에 있어요');else if(r==='none')toast('이 화면에서는 저장이 막혀 있어요. 폰 브라우저로 파일을 직접 열어 주세요');else if(r&&r.startsWith('err:'))toast('PDF 저장 실패 ('+r.slice(4)+')')})
         .catch(()=>{toast('PDF 만들기에 실패해서 인쇄 창을 열어요');try{window.print()}catch(e){}})
         .finally(()=>{btn.disabled=false;btn.textContent=label;$('#printArea').innerHTML=''});
       break;
